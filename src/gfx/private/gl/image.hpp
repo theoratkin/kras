@@ -1,0 +1,33 @@
+#pragma once
+
+#include "opengl.h"
+#include "../../image.hpp"
+
+namespace kr {
+namespace gfx {
+namespace opengl {
+
+class Image : public gfx::Image {
+public:
+	Image(const CreateInfo& info);
+	virtual ~Image();
+
+	virtual uint32_t width() const noexcept override
+	{ return info.width; }
+	virtual uint32_t height() const noexcept override
+	{ return info.height; }
+
+	uint32_t id() const noexcept { return m_texture_id; }
+	GLenum target() const noexcept { return m_target; }
+
+private:
+	static GLint get_gl_filter(Filter filter);
+
+private:
+	CreateInfo info;
+
+	uint32_t m_texture_id;
+	GLenum m_target;
+};
+
+}}}

@@ -1,0 +1,30 @@
+#pragma once
+
+namespace kr {
+namespace gfx {
+
+enum class BufferUsage {
+    IndexBuffer,
+    VertexBuffer,
+    UniformBuffer
+};
+
+// Manages a buffer or multiple identical buffers.
+class Buffer {
+public:
+	struct CreateInfo {
+		BufferUsage usage;
+		uint32_t size;
+		const void* data = nullptr;
+	};
+
+	virtual ~Buffer() {}
+
+	virtual void write(
+		void* data,
+		uint32_t size,
+		uint32_t offset = 0
+	) = 0;
+};
+
+}}

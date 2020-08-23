@@ -1,0 +1,11 @@
+*.o
+*.so
+*.a
+*.os
+*.swp
+*.bin
+*.d
+*.disasm
+.sconsign.dblite
+build
+gs3d
