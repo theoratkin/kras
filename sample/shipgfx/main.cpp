@@ -223,8 +223,15 @@ int main(int argc, const char** argv)
 {
 	App app;
 
-	app.init();
-	app.run();
+	try {
+		app.init();
+		app.run();
+	}
+	catch (const std::exception& e) {
+		std::cerr << e.what() << std::endl;
+		return EXIT_FAILURE;
+	}
 
-	return 0;
+
+	return EXIT_SUCCESS;
 }

@@ -14,6 +14,8 @@ bool BasicShaderReader::exists(const char* path) const
 void BasicShaderReader::open(const char* path)
 {
 	m_file.open(path, std::ios_base::binary | std::ios_base::ate);
+	if (!m_file.is_open())
+		throw std::runtime_error(std::string("Error opening file `") + path + "'");
 	m_length = (int)m_file.tellg();
 }
 
