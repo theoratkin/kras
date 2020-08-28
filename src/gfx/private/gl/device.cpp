@@ -39,12 +39,8 @@ gfx::Image* Device::create_image(const Image::CreateInfo& info)
 	return new Image(info);
 }
 
-void Device::clear_screen()
+void Device::submit(CommandBuffer* buffer)
 {
-	glClearColor(
-		0, 0, 0, 1
-	);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
 void Device::present()

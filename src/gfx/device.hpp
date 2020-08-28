@@ -5,6 +5,7 @@
 #include "pipeline.hpp"
 #include "buffer.hpp"
 #include "image.hpp"
+#include "command_buffer.hpp"
 
 namespace kr {
 namespace gfx {
@@ -20,8 +21,9 @@ public:
 	virtual Pipeline* create_pipeline(const Pipeline::CreateInfo& info) = 0;
 	virtual Buffer* create_buffer(const Buffer::CreateInfo& info) = 0;
 	virtual Image* create_image(const Image::CreateInfo& info) = 0;
+	virtual CommandBuffer* create_command_buffer() = 0;
 
-	virtual void clear_screen() = 0;
+	virtual void submit(CommandBuffer* buffer) = 0;
 	virtual void present() = 0;
 };
 

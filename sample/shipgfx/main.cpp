@@ -131,6 +131,18 @@ public:
 			Descriptor(p_colors,    0, sizeof(m_colors[0]) * m_colors.size())
 		};
 		m_descriptor_sets.push_back(set);
+
+		// Commands
+		p_commands = p_device->create_command_buffer();
+		p_commands->begin();
+			p_commands->begin_render_pass();
+				p_commands->bind_pipeline(p_pipeline);
+				p_commands->bind_index_buffer(p_index_buffer);
+				p_commands->bind_vertex_buffer(p_vertex_buffer);
+				p_commands->bind_descriptor_set(p_descriptor_set);
+				p_commands->draw_indexed(m_model.indices.size());
+			p_commands->end_render_pass();
+		p_commands->end();
 	}
 
 	glm::mat4 transform_matrix() const
@@ -180,12 +192,6 @@ public:
 			if (quit) {
 				break;
 			}
-			p_device->clear_screen();
-
-			p_pipeline->bind();
-			p_pipeline->bind_index_buffer(p_index_buffer, IndexType::UInt32);
-			p_pipeline->bind_vertex_buffers(0, 1, p_vertex_buffer);
-			p_pipeline->bind_descriptor_sets(0, 1, &m_descriptor_sets[0]);
 
 			p_colors->write(m_colors.data(), sizeof(m_colors[0]) * m_colors.size(), 0);
 
@@ -193,11 +199,10 @@ public:
 			glm::mat4 model = transform_matrix();
 			glm::mat4 view = view_matrix();
 			glm::mat4 proj = projection_matrix();
-			
 			ubo.transform = proj * view * model;
 			p_transform->write(&ubo, sizeof(ubo), 0);
-			p_pipeline->draw(m_model.indices.size());
 
+			p_device->submit(p_commands);
 			p_device->present();
 		}
 	}
@@ -217,6 +222,8 @@ private:
 	std::vector<glm::vec4> m_colors;
 
 	std::vector<DescriptorSet> m_descriptor_sets;
+
+	CommandBuffer* p_commands;
 };
 
 int main(int argc, const char** argv)

@@ -17,7 +17,7 @@ public:
 	virtual gfx::Buffer* create_buffer(const Buffer::CreateInfo& info) override;
 	virtual gfx::Image* create_image(const Image::CreateInfo& info) override;
 
-	virtual void clear_screen() override;
+	virtual void submit(CommandBuffer* buffer) override;
 	virtual void present() override;
 
 private:
