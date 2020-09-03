@@ -12,7 +12,7 @@ enum class Filter {
 
 class Image {
 public:
-	struct CreateInfo {
+	struct Info {
 		Format format;
 		uint32_t width;
 		uint32_t height;

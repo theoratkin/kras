@@ -4,15 +4,14 @@ namespace kr {
 namespace gfx {
 
 enum class BufferUsage {
-    IndexBuffer,
-    VertexBuffer,
-    UniformBuffer
+    Index,
+    Vertex,
+    Uniform
 };
 
-// Manages a buffer or multiple identical buffers.
 class Buffer {
 public:
-	struct CreateInfo {
+	struct Info {
 		BufferUsage usage;
 		uint32_t size;
 		const void* data = nullptr;
@@ -22,8 +21,8 @@ public:
 
 	virtual void write(
 		void* data,
-		uint32_t size,
-		uint32_t offset = 0
+		size_t size = 0,
+		size_t offset = 0
 	) = 0;
 };
 

@@ -35,7 +35,7 @@ ImageResource Loader::load_image(const std::string& path)
 	res.width  = res.surface->w;
 	res.height = res.surface->h;
 	res.pixels = res.surface->pixels;
-	res.format = gfx::format_from_sdl(res.surface->format->format);
+	//res.format = gfx::format_from_sdl(res.surface->format->format);
 	res.size   = res.surface->pitch * res.height;
 
 	return res;

@@ -1,28 +1,51 @@
 #pragma once
 
-#include "window.hpp"
-
 #include "pipeline.hpp"
-#include "buffer.hpp"
 #include "image.hpp"
+#include "buffer.hpp"
+#include "input.hpp"
 
 namespace kr {
 namespace gfx {
 
+enum class Driver {
+	Vulkan,
+	OpenGL
+};
+
+struct WindowInfo {
+	const char* title;
+	int w;
+	int h;
+	int x;
+	int y;
+	bool fullscreen = false;
+	bool fullscreen_desktop = false;
+	bool hidden = false;
+	bool borderless = false;
+	bool resizable = false;
+	bool minimized = false;
+	bool maximized = false;
+	bool input_grab = false;
+	bool highdpi = false;
+};
+
 class Device {
 public:
-	struct CreateInfo {
-		Window* window;
+	struct Info {
+		Driver driver;
+		WindowInfo window;
 	};
 
 	virtual ~Device() {}
 
-	virtual Pipeline* create_pipeline(const Pipeline::CreateInfo& info) = 0;
-	virtual Buffer* create_buffer(const Buffer::CreateInfo& info) = 0;
-	virtual Image* create_image(const Image::CreateInfo& info) = 0;
+	virtual Pipeline* create_pipeline(const Pipeline::Info& info) = 0;
+	virtual Buffer* create_buffer(const Buffer::Info& info) = 0;
+	virtual Image* create_image(const Image::Info& info) = 0;
 
-	virtual void clear_screen() = 0;
-	virtual void present() = 0;
+	virtual void add_input(const Input& input) = 0;
+
+	virtual void render() = 0;
 };
 
 }}

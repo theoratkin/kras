@@ -1,18 +1,12 @@
 #include <iostream>
 
-#include <gfx/gfx.hpp>
-#include <res/res.hpp>
-
 #define GLM_FORCE_RADIANS
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-using namespace kr::gfx;
-using namespace kr::res;
-
-struct UniformBufferObject {
-	glm::mat4 transform;
-};
+#include <gfx/gfx.hpp>
+#include <res/res.hpp>
+#include <event/event_collector.hpp>
 
 class App {
 public:
@@ -20,68 +14,28 @@ public:
 
 	void init()
 	{
-		DriverSelector sel(DriverType::OpenGL);
-
-		// Window
-		Window::CreateInfo window;
+		kr::gfx::Device::Info device;
 		{
-			window.title = "Ship";
-			window.w = 1280;
-			window.h = 800;
-			window.x = SDL_WINDOWPOS_CENTERED;
-			window.y = SDL_WINDOWPOS_CENTERED;
-			window.flags = SDL_WINDOW_RESIZABLE;
+			device.driver = kr::gfx::Driver::OpenGL;
+			device.window.title = "Ship";
+			device.window.w = 1280;
+			device.window.h = 768;
+			device.window.x = 0;
+			device.window.y = 0;
+			device.window.resizable = true;
 		}
-		p_window = sel.create_window(window);
+		p_device = kr::gfx::create_device(device);
 
-		// Device
-		Device::CreateInfo device;
+		kr::gfx::Pipeline::Info pipeline;
 		{
-			device.window = p_window;
+			pipeline.name = "Ship";
+			pipeline.vs.source = "shader.vert";
+			pipeline.fs.source = "shader.frag";
 		}
-		p_device = sel.create_device(device);
-
-		// Pipeline
-		Pipeline::CreateInfo pipeline;
-
-		auto reader = new BasicShaderReader();
-		Shader vert;
-		{
-			vert.path = "sample/shipgfx/shader.vert";
-			vert.stage = ShaderStage::Vert;
-			vert.entry = "main";
-			vert.reader = reader;
-		}
-		Shader frag;
-		{
-			frag.path = "sample/shipgfx/shader.frag";
-			frag.stage = ShaderStage::Frag;
-			frag.entry = "main";
-			frag.reader = reader;
-		}
-		pipeline.shaders = { vert, frag };
-
-		pipeline.vertex_input.bindings = {
-			VertexInput::BindingDesc(0, sizeof(OBJVertex), VertexInput::Rate::Vertex)
-		};
-
-		pipeline.vertex_input.attributes = {
-			VertexInput::AttrDesc(0, 0, Format::RGB32SF, offsetof(OBJVertex, pos)),
-			VertexInput::AttrDesc(0, 1, Format::RGB32SF, offsetof(OBJVertex, normal)),
-			VertexInput::AttrDesc(0, 2, Format::R32SF, offsetof(OBJVertex, material))
-		};
-
-		Layout::CreateInfo layout;
-		layout.bindings = {
-			Layout::Binding(0, 1, DescriptorType::UniformBuffer, ShaderStage::Vert),
-			Layout::Binding(1, 1, DescriptorType::UniformBuffer, ShaderStage::Frag)
-		};
-		pipeline.layouts.push_back(new Layout(layout));
-
 		p_pipeline = p_device->create_pipeline(pipeline);
 
-		// Model
-		p_loader = new Loader("sample/shipgfx");
+		p_loader = new kr::res::Loader("./sample/shipgfx");
+
 		m_model = p_loader->load_model("ship.obj");
 
 		for (const auto& material : m_model.materials) {
@@ -93,46 +47,55 @@ public:
 			});
 		}
 
-		// Index buffer
-		Buffer::CreateInfo buffer;
-		{
-			buffer.usage = BufferUsage::IndexBuffer;
-			buffer.size = m_model.indices.size() * sizeof(m_model.indices[0]);
-			buffer.data = m_model.indices.data();
-		}
-		p_index_buffer = p_device->create_buffer(buffer);
+		kr::gfx::Buffer::Info buffer;
 
-		// Vertex buffer
-		{
-			buffer.usage = BufferUsage::VertexBuffer;
-			buffer.size = m_model.vertices.size() * sizeof(m_model.vertices[0]);
-			buffer.data = m_model.vertices.data();
-		}
-		p_vertex_buffer = p_device->create_buffer(buffer);
+		buffer.usage = kr::gfx::BufferUsage::Index;
+		buffer.size = m_model.indices.size() * sizeof(m_model.indices[0]);
+		buffer.data = m_model.indices.data();
+		p_indices = p_device->create_buffer(buffer);
 
-		// Transform uniform buffer.
-		{
-			buffer.usage = BufferUsage::UniformBuffer;
-			buffer.size = sizeof(UniformBufferObject);
-		}
+		buffer.usage = kr::gfx::BufferUsage::Vertex;
+		buffer.size = m_model.vertices.size() * sizeof(m_model.vertices[0]);
+		buffer.data = m_model.vertices.data();
+		p_vertices = p_device->create_buffer(buffer);
+
+		buffer.usage = kr::gfx::BufferUsage::Uniform;
+		buffer.size = sizeof(glm::mat4);
 		p_transform = p_device->create_buffer(buffer);
 
-		// Colors uniform buffer.
-		{
-			buffer.usage = BufferUsage::UniformBuffer;
-			buffer.size = sizeof(m_colors[0]) * m_colors.size();
-		}
+		buffer.usage = kr::gfx::BufferUsage::Uniform;
+		buffer.size = m_colors.size() * sizeof(m_colors[0]);
 		p_colors = p_device->create_buffer(buffer);
 
-		// Descriptor writes.
-		DescriptorSet set;
-		set.descriptors = {
-			Descriptor(p_transform, 0, sizeof(UniformBufferObject)),
-			Descriptor(p_colors,    0, sizeof(m_colors[0]) * m_colors.size())
+		m_input.indices = p_indices;
+		m_input.vertices = p_vertices;
+		m_input.descriptors = {
+			kr::gfx::Descriptor(p_transform),
+			kr::gfx::Descriptor(p_colors),
 		};
-		m_descriptor_sets.push_back(set);
+
+		p_device->add_input(m_input);
+
+		p_event = new kr::event::EventCollector();
 	}
 
+	void run()
+	{
+		while (!p_event->is_close_requested()) {
+			p_event->poll();
+
+			glm::mat4 model = transform_matrix();
+			glm::mat4 view = view_matrix();
+			glm::mat4 proj = projection_matrix();
+			glm::mat4 mvp = proj * view * model;
+			p_transform->write(&mvp);
+			p_colors->write(m_colors.data());
+
+			p_device->render();
+		}
+	}
+
+private:
 	glm::mat4 transform_matrix() const
 	{
 		glm::mat4 transform(1);
@@ -163,60 +126,18 @@ public:
 		);
 	}
 
-	void run()
-	{
-		SDL_Event event;
-
-		while (true)
-		{
-			bool quit = false;
-			while (SDL_PollEvent(&event)) {
-				switch (event.type) {
-					case SDL_QUIT:
-						quit = true;
-						break;
-				}
-			}
-			if (quit) {
-				break;
-			}
-			p_device->clear_screen();
-
-			p_pipeline->bind();
-			p_pipeline->bind_index_buffer(p_index_buffer, IndexType::UInt32);
-			p_pipeline->bind_vertex_buffers(0, 1, p_vertex_buffer);
-			p_pipeline->bind_descriptor_sets(0, 1, &m_descriptor_sets[0]);
-
-			p_colors->write(m_colors.data(), sizeof(m_colors[0]) * m_colors.size(), 0);
-
-			UniformBufferObject ubo = {};
-			glm::mat4 model = transform_matrix();
-			glm::mat4 view = view_matrix();
-			glm::mat4 proj = projection_matrix();
-			
-			ubo.transform = proj * view * model;
-			p_transform->write(&ubo, sizeof(ubo), 0);
-			p_pipeline->draw(m_model.indices.size());
-
-			p_device->present();
-		}
-	}
-
 private:
-	Loader* p_loader;
-	OBJModel m_model;
-
-	Window* p_window;
-	Device* p_device;
-
-	Pipeline* p_pipeline;
-	Buffer* p_index_buffer;
-	Buffer* p_vertex_buffer;
-	Buffer* p_transform;
-	Buffer* p_colors;
+	kr::gfx::Device* p_device;
+	kr::gfx::Pipeline* p_pipeline;
+	kr::res::OBJModel m_model;
+	kr::gfx::Buffer* p_indices;
+	kr::gfx::Buffer* p_vertices;
+	kr::gfx::Buffer* p_transform;
+	kr::gfx::Buffer* p_colors;
 	std::vector<glm::vec4> m_colors;
-
-	std::vector<DescriptorSet> m_descriptor_sets;
+	kr::gfx::Input m_input;
+	kr::event::EventCollector* p_event;
+	kr::res::Loader* p_loader;
 };
 
 int main(int argc, const char** argv)
@@ -235,3 +156,4 @@ int main(int argc, const char** argv)
 
 	return EXIT_SUCCESS;
 }
+

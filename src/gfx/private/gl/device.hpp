@@ -2,30 +2,31 @@
 
 #include <SDL2/SDL.h>
 
-#include "../../device.hpp"
+#include "gfx/device.hpp"
 
 namespace kr {
 namespace gfx {
-namespace opengl {
+namespace gl {
 
 class Device : public gfx::Device {
 public:
-	Device(const CreateInfo& info);
-	virtual ~Device();
+	Device(const Info& info);
+	~Device();
 
-	virtual gfx::Pipeline* create_pipeline(const Pipeline::CreateInfo& info) override;
-	virtual gfx::Buffer* create_buffer(const Buffer::CreateInfo& info) override;
-	virtual gfx::Image* create_image(const Image::CreateInfo& info) override;
+	virtual gfx::Pipeline* create_pipeline(const gfx::Pipeline::Info& info) override;
+	virtual gfx::Buffer* create_buffer(const gfx::Buffer::Info& info) override;
+	virtual gfx::Image* create_image(const gfx::Image::Info& info) override;
 
-	virtual void clear_screen() override;
-	virtual void present() override;
+	virtual void add_input(const gfx::Input& input) override;
 
-private:
-	void set_gl_attributes();
-	void init_gl_context();
+	virtual void render() override;
 
 private:
-	Window* p_window;
+	void create_window(const WindowInfo& info);
+	void create_context();
+
+private:
+	SDL_Window* p_window;
 	SDL_GLContext m_context;
 };
 

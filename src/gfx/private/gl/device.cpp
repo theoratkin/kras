@@ -1,71 +1,98 @@
-#include <iostream>
+#include <stdexcept>
 
-#include "device.hpp"
 #include "opengl.h"
-
+#include "device.hpp"
 #include "pipeline.hpp"
-#include "buffer.hpp"
-#include "image.hpp"
 
 namespace kr {
 namespace gfx {
-namespace opengl {
+namespace gl {
 
-Device::Device(const CreateInfo& info)
-	: p_window(info.window)
+Device::Device(const Info& info)
 {
-	std::cout << "Using OpenGL renderer.\n\n";
-	init_gl_context();
+	create_window(info.window);
+	create_context();
 	glEnable(GL_DEPTH_TEST);
 }
 
 Device::~Device()
 {
 	SDL_GL_DeleteContext(m_context);
+	SDL_DestroyWindow(p_window);
+	SDL_Quit();
 }
 
-gfx::Pipeline* Device::create_pipeline(const Pipeline::CreateInfo& info)
+gfx::Pipeline* Device::create_pipeline(const gfx::Pipeline::Info& info)
 {
 	return new Pipeline(info);
 }
 
-gfx::Buffer* Device::create_buffer(const Buffer::CreateInfo& info)
+gfx::Buffer* Device::create_buffer(const gfx::Buffer::Info& info)
 {
-	return new Buffer(info);
 }
 
-gfx::Image* Device::create_image(const Image::CreateInfo& info)
+gfx::Image* Device::create_image(const gfx::Image::Info& info)
 {
-	return new Image(info);
 }
 
-void Device::clear_screen()
+void Device::add_input(const gfx::Input& input)
 {
-	glClearColor(
-		0, 0, 0, 1
-	);
+}
+
+void Device::render()
+{
+	glClearColor(0, 0, 0, 1);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	SDL_GL_SwapWindow(p_window);
 }
 
-void Device::present()
+
+void Device::create_window(const WindowInfo& info)
 {
-	SDL_GL_SwapWindow(p_window->window());
+	// Initialize video.
+	int res = SDL_Init(SDL_INIT_VIDEO);
+	if (res != 0) {
+		throw std::runtime_error(
+			std::string("Failed to initialize SDL: ") + SDL_GetError()
+		);
+	}
+
+	// Flags.
+	int flags = SDL_WINDOW_OPENGL;
+	if (info.fullscreen)         flags |= SDL_WINDOW_FULLSCREEN;
+	if (info.fullscreen_desktop) flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+	if (info.hidden)             flags |= SDL_WINDOW_HIDDEN;
+	if (info.borderless)         flags |= SDL_WINDOW_BORDERLESS;
+	if (info.resizable)          flags |= SDL_WINDOW_RESIZABLE;
+	if (info.minimized)          flags |= SDL_WINDOW_MINIMIZED;
+	if (info.maximized)          flags |= SDL_WINDOW_MAXIMIZED;
+	if (info.input_grab)         flags |= SDL_WINDOW_INPUT_GRABBED;
+	if (info.highdpi)            flags |= SDL_WINDOW_ALLOW_HIGHDPI;
+
+	// Create window.
+	p_window = SDL_CreateWindow(
+		info.title,
+		info.x, info.y,
+		info.w, info.h,
+		flags | SDL_WINDOW_OPENGL
+	);
+	if (!p_window) {
+		throw std::runtime_error(
+			std::string("Couldn't create window: ") + SDL_GetError()
+		);
+	}
 }
 
-void Device::set_gl_attributes()
+void Device::create_context()
 {
 	SDL_GL_SetAttribute(
 		SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-}
 
-void Device::init_gl_context()
-{
-	set_gl_attributes();
-
-	m_context = SDL_GL_CreateContext(p_window->window());
+	m_context = SDL_GL_CreateContext(p_window);
 
 	if (m_context == nullptr) {
 		throw std::runtime_error("Couldn't create OpenGL context!\n");

@@ -3,8 +3,6 @@
 #include <string>
 #include <SDL2/SDL.h>
 
-#include "gfx/format.hpp"
-
 #include "private/wavefront/obj_loader.hpp"
 
 namespace kr {
@@ -14,7 +12,7 @@ struct ImageResource {
 	SDL_Surface* surface;
 	uint32_t width, height;
 	void* pixels;
-	gfx::Format format;
+	//gfx::Format format;
 	unsigned size;
 };
 
