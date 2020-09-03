@@ -1,0 +1,3 @@
+[submodule "thirdparty/glslcc"]
+	path = thirdparty/glslcc
+	url = https://github.com/septag/glslcc
