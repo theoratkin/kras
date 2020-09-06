@@ -166,4 +166,17 @@ std::vector<char>* Filesys::istream_to_char_arr(std::istream& in, size_t block_s
 	return data;
 }
 
+bool Filesys::mkdir(const std::string& path)
+{
+	int res;
+
+#ifdef _WIN32
+	res = _mkdir(path.c_str());
+#else 
+	res = ::mkdir(path.c_str(), 0777);
+#endif
+
+	return res == 0;
+}
+
 }

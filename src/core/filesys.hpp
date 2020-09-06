@@ -24,6 +24,10 @@ public:
 	static std::string remove_suffix(const std::string& path);
 
 	static std::vector<char>* istream_to_char_arr(std::istream& in, size_t block_size = 4096);
+
+	/* Modifications */
+
+	static bool mkdir(const std::string& path);
 };
 
 }

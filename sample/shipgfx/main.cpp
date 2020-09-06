@@ -29,8 +29,8 @@ public:
 		kr::gfx::Pipeline::Info pipeline;
 		{
 			pipeline.name = "Ship";
-			pipeline.vs.source = "shader.vert";
-			pipeline.fs.source = "shader.frag";
+			pipeline.vs.source = "./sample/shipgfx/shader.vert";
+			pipeline.fs.source = "./sample/shipgfx/shader.frag";
 		}
 		p_pipeline = p_device->create_pipeline(pipeline);
 
