@@ -9,3 +9,4 @@
 .sconsign.dblite
 build
 gs3d
+.cache

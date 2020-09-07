@@ -5,6 +5,8 @@
 
 #include "core/filesys.hpp"
 
+#include <json/single_include/nlohmann/json.hpp>
+
 namespace kr {
 namespace gfx {
 namespace gl {
@@ -24,7 +26,7 @@ Pipeline::CCResult Pipeline::cross_compile(Stage stage, const char* path)
 	CCResult res;
 	std::string command;
 
-	std::string outdir = Filesys::dirname(path) + "/out/";
+	std::string outdir = Filesys::dirname(path) + "/.cache/";
 	std::string basename = Filesys::basename(path);
 
 	res.shader_path = outdir + Filesys::remove_suffix(basename) + "_330";
