@@ -34,6 +34,16 @@ struct OBJModel {
 	std::vector<uint32_t> indices;
 	std::vector<OBJVertex> vertices;
 	std::vector<tinyobj::material_t> materials;
+
+	size_t indices_sizeb() const
+	{
+		return indices.size() * sizeof(uint32_t);
+	}
+
+	size_t vertices_sizeb() const
+	{
+		return vertices.size() * sizeof(OBJVertex);
+	}
 };
 
 class OBJLoader {

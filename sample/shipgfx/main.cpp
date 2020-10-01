@@ -54,7 +54,7 @@ public:
 		// Index buffer.
 		{
 			buffer.usage = kr::gfx::BufferUsage::Index;
-			buffer.size = m_model.indices.size() * sizeof(m_model.indices[0]);
+			buffer.size = m_model.indices_sizeb();
 			buffer.data = m_model.indices.data();
 		}
 		p_indices = p_device->create_buffer(buffer);
@@ -62,7 +62,7 @@ public:
 		// Vertex buffer.
 		{
 			buffer.usage = kr::gfx::BufferUsage::Vertex;
-			buffer.size = m_model.vertices.size() * sizeof(m_model.vertices[0]);
+			buffer.size = m_model.vertices_sizeb();
 			buffer.data = m_model.vertices.data();
 		}
 		p_vertices = p_device->create_buffer(buffer);
