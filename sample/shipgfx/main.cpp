@@ -14,6 +14,7 @@ public:
 
 	void init()
 	{
+		// Device.
 		kr::gfx::Device::Info device;
 		{
 			device.driver = kr::gfx::Driver::OpenGL;
@@ -26,6 +27,7 @@ public:
 		}
 		p_device = kr::gfx::create_device(device);
 
+		// Pipeline.
 		kr::gfx::Pipeline::Info pipeline;
 		{
 			pipeline.name = "Ship";
@@ -34,8 +36,8 @@ public:
 		}
 		p_pipeline = p_device->create_pipeline(pipeline);
 
+		// Model.
 		p_loader = new kr::res::Loader("./sample/shipgfx");
-
 		m_model = p_loader->load_model("ship.obj");
 
 		for (const auto& material : m_model.materials) {
@@ -49,31 +51,43 @@ public:
 
 		kr::gfx::Buffer::Info buffer;
 
-		buffer.usage = kr::gfx::BufferUsage::Index;
-		buffer.size = m_model.indices.size() * sizeof(m_model.indices[0]);
-		buffer.data = m_model.indices.data();
+		// Index buffer.
+		{
+			buffer.usage = kr::gfx::BufferUsage::Index;
+			buffer.size = m_model.indices.size() * sizeof(m_model.indices[0]);
+			buffer.data = m_model.indices.data();
+		}
 		p_indices = p_device->create_buffer(buffer);
 
-		buffer.usage = kr::gfx::BufferUsage::Vertex;
-		buffer.size = m_model.vertices.size() * sizeof(m_model.vertices[0]);
-		buffer.data = m_model.vertices.data();
+		// Vertex buffer.
+		{
+			buffer.usage = kr::gfx::BufferUsage::Vertex;
+			buffer.size = m_model.vertices.size() * sizeof(m_model.vertices[0]);
+			buffer.data = m_model.vertices.data();
+		}
 		p_vertices = p_device->create_buffer(buffer);
 
-		buffer.usage = kr::gfx::BufferUsage::Uniform;
-		buffer.size = sizeof(glm::mat4);
+		// Transform.
+		{
+			buffer.usage = kr::gfx::BufferUsage::Uniform;
+			buffer.size = sizeof(glm::mat4);
+		}
 		p_transform = p_device->create_buffer(buffer);
 
-		buffer.usage = kr::gfx::BufferUsage::Uniform;
-		buffer.size = m_colors.size() * sizeof(m_colors[0]);
+		// Colors.
+		{
+			buffer.usage = kr::gfx::BufferUsage::Uniform;
+			buffer.size = m_colors.size() * sizeof(m_colors[0]);
+		}
 		p_colors = p_device->create_buffer(buffer);
 
+		// Input.
 		m_input.indices = p_indices;
 		m_input.vertices = p_vertices;
 		m_input.descriptors = {
 			kr::gfx::Descriptor(p_transform),
-			kr::gfx::Descriptor(p_colors),
+			kr::gfx::Descriptor(p_colors)
 		};
-
 		p_device->add_input(m_input);
 
 		p_event = new kr::event::EventCollector();
