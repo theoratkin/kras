@@ -3,6 +3,7 @@
 #include "opengl.h"
 #include "device.hpp"
 #include "pipeline.hpp"
+#include "buffer.hpp"
 
 namespace kr {
 namespace gfx {
@@ -29,6 +30,7 @@ gfx::Pipeline* Device::create_pipeline(const gfx::Pipeline::Info& info)
 
 gfx::Buffer* Device::create_buffer(const gfx::Buffer::Info& info)
 {
+	return new Buffer(info);
 }
 
 gfx::Image* Device::create_image(const gfx::Image::Info& info)
