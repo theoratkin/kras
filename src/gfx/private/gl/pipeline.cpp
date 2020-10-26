@@ -1,8 +1,6 @@
 #include <cstdlib>
 #include <iostream>
 
-#include <json/single_include/nlohmann/json.hpp>
-
 #include "core/filesys.hpp"
 
 #include "gfx/shader_reader.hpp"
