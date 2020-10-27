@@ -3,9 +3,14 @@
 
 #include "core/filesys.hpp"
 
-#include "gfx/shader_reader.hpp"
+#include "scc/shader_reader.hpp"
+#include "scc/compiler_spirv.hpp"
 
 #include "pipeline.hpp"
+#include "format.hpp"
+#include "image.hpp"
+
+using namespace kr::scc;
 
 namespace kr {
 namespace gfx {
@@ -13,14 +18,16 @@ namespace gl {
 
 Pipeline::Pipeline(const Info& info)
 {
+	glGenVertexArrays(1, &m_vertex_array);
+
+	m_input = info.input;
 	CCResult vsres = cross_compile(Stage::Vertex, info.vs.source);
 	CCResult fsres = cross_compile(Stage::Fragment, info.fs.source);
 
 	load_cc_res(vsres);
 	load_cc_res(fsres);
-	link_shader();
 
-	glGenVertexArrays(1, &m_vertex_array);
+	link_shader(vsres.reflection.input);
 }
 
 Pipeline::~Pipeline()
@@ -46,53 +53,111 @@ Pipeline::~Pipeline()
 	glDeleteVertexArrays(1, &m_vertex_array);
 }
 
-// TODO: This whole thing is so ugly. I need to make my own cross compiler.
+void Pipeline::bind()
+{
+	glBindVertexArray(m_vertex_array);
+}
+
+void Pipeline::bind_index_buffer(gfx::Buffer* buffer, IndexType type)
+{
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, dynamic_cast<Buffer*>(buffer)->id());
+	m_index_type = type == IndexType::UInt16 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT;
+}
+
+void Pipeline::bind_vertex_buffer(gfx::Buffer* buffer)
+{
+	glBindBuffer(GL_ARRAY_BUFFER, dynamic_cast<Buffer*>(buffer)->id());
+	for (uint32_t i = 0; i < m_input.bindings.size(); ++i) {
+		auto binding = m_input.bindings[i];
+
+		for (const auto& attrib : m_input.attributes)
+		{
+			if (attrib.binding != i)
+				continue;
+			FormatInfo fmt = get_format_info(attrib.format);
+			glVertexAttribPointer(
+				attrib.location,
+				fmt.size,
+				fmt.type,
+				fmt.normalized,
+				binding.stride,
+				reinterpret_cast<void*>(attrib.offset)
+			);
+			glVertexAttribDivisor(
+				attrib.location,
+				binding.rate == VertexInput::Rate::Vertex ? 0 : 1
+			);
+		}
+	}
+}
+
+void Pipeline::bind_descriptors(const std::vector<Descriptor>& descriptors)
+{
+	for (size_t i = 0; i < descriptors.size(); ++i) {
+		const Descriptor& desc = descriptors[i];
+		if (desc.is_buffer) {
+			Buffer* buffer = dynamic_cast<Buffer*>(desc.buffer);
+			glBindBufferRange(
+				GL_UNIFORM_BUFFER,
+				i,
+				buffer->id(),
+				0,
+				desc.buffer->size()
+			);
+		}
+		else if (desc.is_image) {
+			Image* image = dynamic_cast<Image*>(desc.image);
+			glActiveTexture(GL_TEXTURE0 + i);
+			glBindTexture(
+				image->target(),
+				image->id()
+			);
+		}
+	}
+}
+
+void Pipeline::draw(size_t vertices_count)
+{
+	glUseProgram(m_program_id);
+	for (auto attrib : m_input.attributes) {
+		glEnableVertexAttribArray(attrib.location);
+	}
+
+	glDrawElements(
+		GL_TRIANGLES,
+		vertices_count,
+		m_index_type, 0
+	);
+
+	for (auto attrib : m_input.attributes) {
+		glDisableVertexAttribArray(attrib.location);
+	}
+
+	glBindVertexArray(0);
+
+	glUseProgram(0);
+}
+
+
 Pipeline::CCResult Pipeline::cross_compile(Stage stage, const char* path)
 {
 	CCResult res;
-	std::string command;
 
-	std::string outdir = Filesys::dirname(path) + "/.cache/";
-	std::string basename = Filesys::basename(path);
+	// Compiling original GLSL to SPIR-V.
+	BasicShaderReader reader;
+	CompilerSPIRV spirv(&reader);
 
-	res.path = outdir + Filesys::remove_suffix(basename) + "_330";
-	res.reflection_path = outdir + basename + ".json";
+	auto spirv_binary = spirv.compile(path);
 
-	command = "glslcc --lang=glsl --profile=330 ";
-	switch (stage) {
-		case Stage::Vertex:
-			command += "--vert=";
-			res.path += ".vert";
-			break;
-		case Stage::Fragment:
-			command += "--frag=";
-			res.path += ".frag";
-			break;
+	// Compiling resulting SPIR-V to selected GLSL version.
+	CompilerGLSL glsl(std::move(spirv_binary));
+	CompilerGLSL::Options options;
+	{
+		options.version = 150;
+		options.es = false;
 	}
-
-	command += path;
-
-	command += " --reflect=";
-	command += res.reflection_path;
-
-	command += " --output=";
-	command += res.path;
-
-	std::cout << command << '\n';
-
-	Filesys::mkdir(outdir);
-
-	::system(command.c_str());
-
-	res.path = Filesys::remove_suffix(res.path);
-	switch (stage) {
-		case Stage::Vertex:
-			res.path += "_vs.vert";
-			break;
-		case Stage::Fragment:
-			res.path += "_fs.frag";
-			break;
-	}
+	res.reflection = glsl.reflect();
+	res.source = glsl.compile(options);
 	res.stage = stage;
 
 	return res;
@@ -101,15 +166,7 @@ Pipeline::CCResult Pipeline::cross_compile(Stage stage, const char* path)
 
 void Pipeline::load_cc_res(const CCResult& shader)
 {
-	BasicShaderReader reader;
-	std::cout << "Loading shader `" << shader.path << "'\n\n";
-	reader.open(shader.path.c_str());
-	char* source = new char[reader.length() + 1];
-	reader.read(source);
-	source[reader.length()] = '\0';
-	load_stage(source, reader.length(), shader.stage);
-	reader.close();
-	delete [] source;
+	load_stage(shader.source.c_str(), shader.source.length(), shader.stage);
 }
 
 /* Shaders */
@@ -146,7 +203,7 @@ void Pipeline::load_stage(const char* data, GLint size, Stage stage)
 	m_stages_id.push_back(shader);
 }
 
-void Pipeline::link_shader()
+void Pipeline::link_shader(const std::vector<Resource>& input)
 {
 	// Creating shader.
 	m_program_id = glCreateProgram();
@@ -154,6 +211,9 @@ void Pipeline::link_shader()
 	// Attaching shaders.
 	for (GLuint stage : m_stages_id)
 		glAttachShader(m_program_id, stage);
+
+	for (const Resource& res : input)
+		glBindAttribLocation(m_program_id, res.location, res.name.c_str());
 
 	// Linking and validating program.
 	glLinkProgram(m_program_id);

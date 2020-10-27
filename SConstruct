@@ -151,6 +151,7 @@ flags += ' -isystem' + lib_dir
 flags += ' -fdiagnostics-color'
 
 flags += ' -L' + build_lib_dir
+flags += ' -L thirdparty/SPIRV-Cross/spirv-cross'
 
 
 #########################################################################
@@ -166,6 +167,9 @@ env.Append(LIBS = [
     'GLEW',
     'glslang',
     'SPIRV',
+    'spirv-cross-core',
+    'spirv-cross-cpp',
+    'spirv-cross-glsl',
     'lua'
 ])
 
@@ -182,7 +186,7 @@ for f in ['shipgfx']:
     path = build_obj_dir + '/sample/' + f
     env.VariantDir(path, samples_dir + '/' + f, duplicate=0)
     sources = lib + get_sources(path)
-    env.Append(LIBS = ['kras'])
+    env.Prepend(LIBS = ['kras'])
     program = env.Program(build_bin_dir + '/' + f, sources, parse_flags = flags)
 
 

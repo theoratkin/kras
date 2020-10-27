@@ -3,8 +3,12 @@
 #include <vector>
 
 #include "gfx/pipeline.hpp"
+#include "scc/compiler_glsl.hpp"
 
 #include "opengl.h"
+#include "buffer.hpp"
+
+#include "../../input.hpp"
 
 namespace kr {
 namespace gfx {
@@ -18,8 +22,8 @@ enum class Stage {
 class Pipeline : public gfx::Pipeline {
 private:
 	struct CCResult {
-		std::string path;
-		std::string reflection_path;
+		std::string source;
+		scc::Reflection reflection;
 		Stage stage;
 	};
 
@@ -27,15 +31,23 @@ public:
 	Pipeline(const Info& info);
 	~Pipeline();
 
+	void bind();
+	void bind_index_buffer(gfx::Buffer* buffer, IndexType type);
+	void bind_vertex_buffer(gfx::Buffer* buffer);
+	void bind_descriptors(const std::vector<Descriptor>& descriptors);
+	void draw(size_t vertices_count);
+
 private:
 	CCResult cross_compile(Stage stage, const char* path);
 	void load_cc_res(const CCResult& shader);
 	void load_stage(const char* data, GLint size, Stage stage);
-	void link_shader();
+	void link_shader(const std::vector<scc::Resource>& input);
 	GLenum get_gl_stage(Stage stage);
 
 private:
 	unsigned m_vertex_array;
+	GLenum m_index_type;
+	VertexInput m_input;
 
 	// Shaders.
 	std::vector<GLuint> m_stages_id;

@@ -2,7 +2,7 @@
 #include "core/filesys.hpp"
 
 namespace kr {
-namespace gfx {
+namespace scc {
 
 bool BasicShaderReader::exists(const char* path) const
 {

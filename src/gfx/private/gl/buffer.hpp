@@ -19,9 +19,12 @@ public:
 		size_t offset
 	) override;
 
+	virtual uint32_t size() override { return m_size; }
+
 	unsigned id() const noexcept { return m_buffer; }
 	
 private:
+	uint32_t m_size;
 	unsigned m_buffer;
 	GLenum m_target;
 };

@@ -33,6 +33,17 @@ public:
 			pipeline.name = "Ship";
 			pipeline.vs.source = "./sample/shipgfx/shader.vert";
 			pipeline.fs.source = "./sample/shipgfx/shader.frag";
+
+			// Vertex input.
+			pipeline.input.bindings = {
+				kr::gfx::VertexInput::BindingDesc(0, sizeof(kr::res::OBJVertex), kr::gfx::VertexInput::Rate::Vertex)
+			};
+			// Attributes.
+			pipeline.input.attributes = {
+				kr::gfx::VertexInput::AttrDesc(0, 0, kr::gfx::Format::RGB32SF, offsetof(kr::res::OBJVertex, pos)),
+				kr::gfx::VertexInput::AttrDesc(0, 1, kr::gfx::Format::RGB32SF, offsetof(kr::res::OBJVertex, normal)),
+				kr::gfx::VertexInput::AttrDesc(0, 2, kr::gfx::Format::R32SF, offsetof(kr::res::OBJVertex, material))
+			};
 		}
 		p_pipeline = p_device->create_pipeline(pipeline);
 
@@ -88,6 +99,7 @@ public:
 			kr::gfx::Descriptor(p_transform),
 			kr::gfx::Descriptor(p_colors)
 		};
+		m_input.pipeline = p_pipeline;
 		p_device->add_input(m_input);
 
 		p_event = new kr::event::EventCollector();

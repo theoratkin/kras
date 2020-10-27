@@ -5,6 +5,7 @@ namespace gfx {
 namespace gl {
 
 Buffer::Buffer(const Info& info)
+	: m_size(info.size)
 {
 	GLenum usage;
 	switch(info.usage) {
@@ -43,6 +44,8 @@ void Buffer::write(
 	size_t size,
 	size_t offset)
 {
+	if (size == 0)
+		size = m_size;
 	glBindBuffer(m_target, m_buffer);
 	glBufferSubData(
 		m_target,

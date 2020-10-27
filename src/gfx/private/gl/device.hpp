@@ -28,6 +28,8 @@ private:
 private:
 	SDL_Window* p_window;
 	SDL_GLContext m_context;
+
+	std::vector<gfx::Input> m_inputs;
 };
 
 }}}

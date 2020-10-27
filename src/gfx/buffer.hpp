@@ -24,6 +24,8 @@ public:
 		size_t size = 0,
 		size_t offset = 0
 	) = 0;
+
+	virtual uint32_t size() = 0;
 };
 
 }}

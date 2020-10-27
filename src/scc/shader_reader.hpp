@@ -4,7 +4,7 @@
 #include <fstream>
 
 namespace kr {
-namespace gfx {
+namespace scc {
 
 // A class that reads shader's source.
 class ShaderReader {
