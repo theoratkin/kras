@@ -8,6 +8,12 @@
 #include <res/res.hpp>
 #include <event/event_collector.hpp>
 
+struct Vertex {
+	glm::vec3 pos;
+	glm::vec3 normal;
+	float material;
+};
+
 class App {
 public:
 	App() {}
@@ -33,17 +39,6 @@ public:
 			pipeline.name = "Ship";
 			pipeline.vs.source = "./sample/shipgfx/shader.vert";
 			pipeline.fs.source = "./sample/shipgfx/shader.frag";
-
-			// Vertex input.
-			pipeline.input.bindings = {
-				kr::gfx::VertexInput::BindingDesc(0, sizeof(kr::res::OBJVertex), kr::gfx::VertexInput::Rate::Vertex)
-			};
-			// Attributes.
-			pipeline.input.attributes = {
-				kr::gfx::VertexInput::AttrDesc(0, 0, kr::gfx::Format::RGB32SF, offsetof(kr::res::OBJVertex, pos)),
-				kr::gfx::VertexInput::AttrDesc(0, 1, kr::gfx::Format::RGB32SF, offsetof(kr::res::OBJVertex, normal)),
-				kr::gfx::VertexInput::AttrDesc(0, 2, kr::gfx::Format::R32SF, offsetof(kr::res::OBJVertex, material))
-			};
 		}
 		p_pipeline = p_device->create_pipeline(pipeline);
 
@@ -70,11 +65,16 @@ public:
 		}
 		p_indices = p_device->create_buffer(buffer);
 
+		std::vector<Vertex> vertices;
+		vertices.reserve(m_model.vertices.size());
+		for (const kr::res::OBJVertex& v : m_model.vertices)
+			vertices.push_back({v.pos, v.normal, v.material});
+
 		// Vertex buffer.
 		{
 			buffer.usage = kr::gfx::BufferUsage::Vertex;
-			buffer.size = m_model.vertices_sizeb();
-			buffer.data = m_model.vertices.data();
+			buffer.size = vertices.size() * sizeof(Vertex);
+			buffer.data = vertices.data();
 		}
 		p_vertices = p_device->create_buffer(buffer);
 

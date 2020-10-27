@@ -4,12 +4,15 @@
 
 #include "shader_reader.hpp"
 
+#include "gfx/format.hpp"
+
 namespace kr {
 namespace scc {
 
 struct Type {
 	int size;
 	const char* name;
+	gfx::Format format;
 };
 
 struct Resource {

@@ -1,4 +1,5 @@
 #include <iostream>
+#include <algorithm> // sort
 #include "compiler_glsl.hpp"
 
 namespace kr {
@@ -9,25 +10,26 @@ struct TypeMapping {
     uint32_t vecsize;
     uint32_t columns;
 	const char* name;
+	gfx::Format format;
 };
 
 static const TypeMapping k_types_map[] = {
-    { spirv_cross::SPIRType::Float, 1, 1, "float" },
-    { spirv_cross::SPIRType::Float, 2, 1, "float2" },
-    { spirv_cross::SPIRType::Float, 3, 1, "float3" },
-    { spirv_cross::SPIRType::Float, 4, 1, "float4" },
-    { spirv_cross::SPIRType::Float, 3, 4, "mat3x4" },
-    { spirv_cross::SPIRType::Float, 3, 4, "mat4x3" },
-    { spirv_cross::SPIRType::Float, 3, 3, "mat3x3" },
-    { spirv_cross::SPIRType::Float, 4, 4, "mat4" },
-    { spirv_cross::SPIRType::Int,   1, 1, "int" },
-    { spirv_cross::SPIRType::Int,   2, 1, "int2" },
-    { spirv_cross::SPIRType::Int,   3, 1, "int3" },
-    { spirv_cross::SPIRType::Int,   4, 1, "int4" },
-    { spirv_cross::SPIRType::Half,  4, 1, "float" },
-    { spirv_cross::SPIRType::Half,  4, 2, "float2" },
-    { spirv_cross::SPIRType::Half,  4, 3, "float3" },
-    { spirv_cross::SPIRType::Half,  4, 4, "float4" }
+    { spirv_cross::SPIRType::Int,   1, 1, "int",    gfx::Format::R32SI },
+    { spirv_cross::SPIRType::Int,   2, 1, "int2",   gfx::Format::RG32SI },
+    { spirv_cross::SPIRType::Int,   3, 1, "int3",   gfx::Format::RGB32SI },
+    { spirv_cross::SPIRType::Int,   4, 1, "int4",   gfx::Format::RGBA32SI },
+    { spirv_cross::SPIRType::Float, 1, 1, "float",  gfx::Format::R32SF },
+    { spirv_cross::SPIRType::Float, 2, 1, "float2", gfx::Format::RG32SF },
+    { spirv_cross::SPIRType::Float, 3, 1, "float3", gfx::Format::RGB32SF },
+    { spirv_cross::SPIRType::Float, 4, 1, "float4", gfx::Format::RGBA32SF },
+    { spirv_cross::SPIRType::Half,  4, 1, "float",  gfx::Format::R16SF },
+    { spirv_cross::SPIRType::Half,  4, 2, "float2", gfx::Format::RG16SF },
+    { spirv_cross::SPIRType::Half,  4, 3, "float3", gfx::Format::RGB16SF },
+    { spirv_cross::SPIRType::Half,  4, 4, "float4", gfx::Format::RGBA16SF },
+    { spirv_cross::SPIRType::Float, 3, 4, "mat3x4", gfx::Format::Unknown },
+    { spirv_cross::SPIRType::Float, 3, 4, "mat4x3", gfx::Format::Unknown },
+    { spirv_cross::SPIRType::Float, 3, 3, "mat3x3", gfx::Format::Unknown },
+    { spirv_cross::SPIRType::Float, 4, 4, "mat4",   gfx::Format::Unknown },
 };
 
 CompilerGLSL::CompilerGLSL(std::vector<uint32_t> spirv)
@@ -49,6 +51,7 @@ Type CompilerGLSL::get_type(const spirv_cross::SPIRType& type)
 		if (map.base_type == type.basetype && map.vecsize == type.vecsize && map.columns == type.columns) {
 			res.name = map.name;
 			res.size = 4 * map.vecsize * map.columns;
+			res.format = map.format;
 		}
 	}
 	res.name = "unknown";
@@ -104,6 +107,11 @@ Reflection CompilerGLSL::reflect()
 	//reflect_resource(ress.uniform_buffers);
 	//reflect_resource(ress.storage_buffers);
 	reflect_resource(ress.stage_inputs, reflection.input);
+	std::sort(reflection.input.begin(), reflection.input.end(),
+		[](const Resource& a, const Resource& b) {
+			return a.location < b.location;
+		}
+	);
 	//reflect_resource(ress.stage_outputs);
 	//reflect_resource(ress.subpass_inputs);
 	//reflect_resource(ress.storage_images);

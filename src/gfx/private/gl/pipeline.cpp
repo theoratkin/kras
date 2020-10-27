@@ -20,7 +20,6 @@ Pipeline::Pipeline(const Info& info)
 {
 	glGenVertexArrays(1, &m_vertex_array);
 
-	m_input = info.input;
 	CCResult vsres = cross_compile(Stage::Vertex, info.vs.source);
 	CCResult fsres = cross_compile(Stage::Fragment, info.fs.source);
 
@@ -28,6 +27,25 @@ Pipeline::Pipeline(const Info& info)
 	load_cc_res(fsres);
 
 	link_shader(vsres.reflection.input);
+
+	if (!info.input.attributes.empty()) {
+		std::cout << "Using custom provided vertex input\n\n";
+		m_input = info.input;
+	}
+	else {
+		std::cout << "Using automatic vertex input\n\n";
+		size_t size = 0;
+		for (const Resource& res : vsres.reflection.input) {
+			m_input.attributes.push_back(
+				kr::gfx::VertexInput::AttrDesc(0, res.location, res.type.format, size)
+			);
+			size += res.type.size;
+		}
+
+		m_input.bindings = {
+			kr::gfx::VertexInput::BindingDesc(0, size, kr::gfx::VertexInput::Rate::Vertex)
+		};
+	}
 }
 
 Pipeline::~Pipeline()
