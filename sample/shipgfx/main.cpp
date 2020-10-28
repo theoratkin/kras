@@ -7,6 +7,8 @@
 #include <gfx/gfx.hpp>
 #include <res/res.hpp>
 #include <event/event_collector.hpp>
+#include <node/node.hpp>
+#include <node/camera.hpp>
 
 struct Vertex {
 	glm::vec3 pos;
@@ -103,6 +105,18 @@ public:
 		p_device->add_input(m_input);
 
 		p_event = new kr::event::EventCollector();
+
+		p_ship = new kr::node::Node("ship");
+		p_ship->set_position(glm::vec3(0, -1, 0));
+		p_ship->rotate(glm::vec3(0, 180, 0));
+
+		p_camera = new kr::node::Camera("camera");
+		p_camera->set_aspect(1.6f);
+		p_camera->set_fov(90);
+		p_camera->set_near(0.1f);
+		p_camera->set_far(100.0f);
+		p_camera->set_position(glm::vec3(0, 0, -10));
+		p_camera->recalculate_projection_matrix();
 	}
 
 	void run()
@@ -110,46 +124,15 @@ public:
 		while (!p_event->is_close_requested()) {
 			p_event->poll();
 
-			glm::mat4 model = transform_matrix();
-			glm::mat4 view = view_matrix();
-			glm::mat4 proj = projection_matrix();
+			glm::mat4 model = p_ship->transform_matrix();
+			glm::mat4 view = p_camera->view_matrix();
+			glm::mat4 proj = p_camera->projection_matrix();
 			glm::mat4 mvp = proj * view * model;
 			p_transform->write(&mvp);
 			p_colors->write(m_colors.data());
 
 			p_device->render();
 		}
-	}
-
-private:
-	glm::mat4 transform_matrix() const
-	{
-		glm::mat4 transform(1);
-		transform = glm::translate(transform, glm::vec3(0, -1, 0));
-		transform = glm::rotate(transform, glm::radians(0.0f), glm::vec3(1, 0, 0));
-		transform = glm::rotate(transform, glm::radians(180.0f), glm::vec3(0, 1, 0));
-		transform = glm::rotate(transform, glm::radians(0.0f), glm::vec3(0, 0, 1));
-		transform = glm::scale(transform, glm::vec3(1, 1, 1));
-		return transform;
-	}
-
-	glm::mat4 view_matrix() const
-	{
-		glm::mat4 view(1);
-		view = glm::rotate(view, glm::radians(0.0f), glm::vec3(1, 0, 0));
-		view = glm::rotate(view, glm::radians(0.0f), glm::vec3(0, 1, 0));
-		view = glm::rotate(view, glm::radians(0.0f), glm::vec3(0, 0, 1));
-		// Negate X and Y but leave Z as-is.
-		glm::vec3 t = glm::vec3(0, 0, -10);
-		view = glm::translate(view, t);
-		return view;
-	}
-
-	glm::mat4 projection_matrix()
-	{
-		return glm::perspective(
-			glm::radians(90.0f), 16.0f/9.0f, 0.1f, 100.0f
-		);
 	}
 
 private:
@@ -164,6 +147,9 @@ private:
 	kr::gfx::Input m_input;
 	kr::event::EventCollector* p_event;
 	kr::res::Loader* p_loader;
+
+	kr::node::Node* p_ship;
+	kr::node::Camera* p_camera;
 };
 
 int main(int argc, const char** argv)
