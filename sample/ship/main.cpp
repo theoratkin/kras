@@ -35,13 +35,13 @@ public:
 		kr::gfx::Pipeline::Info pipeline;
 		{
 			pipeline.name = "Ship";
-			pipeline.vs.source = "./sample/shipgfx/shader.vert";
-			pipeline.fs.source = "./sample/shipgfx/shader.frag";
+			pipeline.vs.source = "./sample/ship/shader.vert";
+			pipeline.fs.source = "./sample/ship/shader.frag";
 		}
 		p_pipeline = p_device->create_pipeline(pipeline);
 
 		// Model.
-		p_loader = new kr::res::Loader("./sample/shipgfx");
+		p_loader = new kr::res::Loader("./sample/ship");
 		m_model = p_loader->load_model("ship.obj");
 
 		for (const auto& material : m_model.materials) {

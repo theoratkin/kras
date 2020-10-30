@@ -182,7 +182,7 @@ env.Append(LIBS = [
 lib = env.Library(target_path, sources, parse_flags = flags)
 
 # Samples
-for f in ['shipgfx']:
+for f in ['ship']:
     path = build_obj_dir + '/sample/' + f
     env.VariantDir(path, samples_dir + '/' + f, duplicate=0)
     sources = lib + get_sources(path)
