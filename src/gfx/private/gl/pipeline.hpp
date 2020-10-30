@@ -34,6 +34,8 @@ public:
 	virtual scc::Reflection get_vs_reflection() override { return m_vs_reflection; }
 	virtual scc::Reflection get_fs_reflection() override { return m_fs_reflection; }
 
+	virtual int get_uniform_location(const std::string& name) override;
+
 	void bind();
 	void bind_index_buffer(gfx::Buffer* buffer, IndexType type);
 	void bind_vertex_buffer(gfx::Buffer* buffer);

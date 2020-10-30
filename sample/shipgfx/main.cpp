@@ -53,6 +53,8 @@ public:
 			});
 		}
 
+		m_colors_location = p_pipeline->get_uniform_location("Colors");
+
 		p_event = new kr::event::EventCollector();
 
 		p_renderer = new kr::renderer::MeshRenderer(p_device);
@@ -82,7 +84,7 @@ public:
 		while (!p_event->is_close_requested()) {
 			p_event->poll();
 
-			p_ship->uniform(2, m_colors.data());
+			p_ship->uniform(m_colors_location, m_colors.data());
 			p_ship->update();
 
 			p_device->render();
@@ -96,6 +98,7 @@ private:
 	std::vector<glm::vec4> m_colors;
 	kr::event::EventCollector* p_event;
 	kr::res::Loader* p_loader;
+	int m_colors_location;
 
 	kr::renderer::MeshRenderer* p_renderer;
 	kr::node::Mesh* p_ship;

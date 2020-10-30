@@ -25,6 +25,8 @@ public:
 
 	virtual scc::Reflection get_vs_reflection() = 0;
 	virtual scc::Reflection get_fs_reflection() = 0;
+
+	virtual int get_uniform_location(const std::string& name) = 0;
 };
 
 }}

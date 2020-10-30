@@ -74,6 +74,17 @@ Pipeline::~Pipeline()
 	glDeleteVertexArrays(1, &m_vertex_array);
 }
 
+int Pipeline::get_uniform_location(const std::string& name)
+{
+	for (const Resource& res : m_vs_reflection.uniform)
+		if (res.name == name)
+			return res.binding;
+	for (const Resource& res : m_fs_reflection.uniform)
+		if (res.name == name)
+			return res.binding;
+	return -1;
+}
+
 void Pipeline::bind()
 {
 	glBindVertexArray(m_vertex_array);
