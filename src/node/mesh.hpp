@@ -10,19 +10,21 @@ namespace node {
 
 class Mesh : public Node {
 public:
-	Mesh(const std::string& name, renderer::MeshRenderer* renderer, res::Loader* loader);
+	struct Info {
+		res::OBJModel model;
+		gfx::Pipeline* pipeline;
+	};
+
+	Mesh(const std::string& name, renderer::MeshRenderer* renderer, res::Loader* loader, const Info& info);
 	~Mesh();
 
 	virtual void update() override;
 
-	void set_model(const std::string& path);
-	void set_model(res::OBJModel model);
-	void set_pipeline(gfx::Pipeline* pipeline);
-	void refresh();
-
 	void uniform(int index, void* data, size_t size = 0, size_t offset = 0);
 
 private:
+	void initialize();
+
 	gfx::Input* p_input;
 	gfx::Device* p_device;
 	gfx::Pipeline* p_pipeline;

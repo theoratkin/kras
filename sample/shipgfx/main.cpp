@@ -57,12 +57,14 @@ public:
 
 		p_renderer = new kr::renderer::MeshRenderer(p_device);
 
-		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader);
+		kr::node::Mesh::Info info;
+		{
+			info.model = m_model;
+			info.pipeline = p_pipeline;
+		}
+		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader, info);
 		p_ship->set_position(glm::vec3(0, -1, 0));
 		p_ship->rotate(glm::vec3(0, 180, 0));
-		p_ship->set_model(m_model);
-		p_ship->set_pipeline(p_pipeline);
-		p_ship->refresh();
 
 		p_camera = new kr::node::Camera("camera");
 		p_camera->set_aspect(1.6f);

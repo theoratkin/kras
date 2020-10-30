@@ -4,12 +4,17 @@
 namespace kr {
 namespace node {
 
-Mesh::Mesh(const std::string& name, renderer::MeshRenderer* renderer, res::Loader* loader)
+Mesh::Mesh(const std::string& name, renderer::MeshRenderer* renderer, res::Loader* loader, const Info& info)
 	: Node(name), p_renderer(renderer), p_loader(loader)
 {
 	p_device = renderer->device();
 	p_input = new gfx::Input();
 	p_device->add_input(p_input);
+
+	m_model = info.model;
+	p_pipeline = info.pipeline;
+
+	initialize();
 }
 
 Mesh::~Mesh()
@@ -37,22 +42,7 @@ void Mesh::update()
 	}
 }
 
-void Mesh::set_model(const std::string& path)
-{
-	m_model = p_loader->load_model(path);
-}
-
-void Mesh::set_model(res::OBJModel model)
-{
-	m_model = model;
-}
-
-void Mesh::set_pipeline(gfx::Pipeline* pipeline)
-{
-	p_pipeline = pipeline;
-}
-
-void Mesh::refresh()
+void Mesh::initialize()
 {
 	auto res = p_renderer->add_model(p_pipeline, m_model);
 	p_input->pipeline = p_pipeline;
