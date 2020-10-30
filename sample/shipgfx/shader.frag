@@ -1,7 +1,7 @@
 #version 420
 #extension GL_ARB_separate_shader_objects : enable
 
-layout(location = 0) flat in float v_materialID;
+layout(location = 0) flat in float material_fs;
 
 layout(location = 0) out vec4 FragColor;
 
@@ -11,6 +11,6 @@ layout(binding = 2) uniform Colors {
 
 void main()
 {
-	FragColor = colors.colors[uint(v_materialID)];
+	FragColor = colors.colors[uint(material_fs)];
 	//FragColor = vec4(1.0f, 1.0f, 1.0f, 1.0f);
 }
