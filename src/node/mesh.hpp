@@ -1,5 +1,7 @@
 #pragma once
 
+#include <unordered_map>
+
 #include "node.hpp"
 #include "gfx/device.hpp"
 #include "renderer/mesh.hpp"
@@ -21,6 +23,7 @@ public:
 	virtual void update() override;
 
 	void uniform(int index, void* data, size_t size = 0, size_t offset = 0);
+	void uniform(int index, gfx::Image* image);
 
 private:
 	void initialize();
@@ -31,8 +34,6 @@ private:
 	renderer::MeshRenderer* p_renderer;
 	res::Loader* p_loader;
 	res::OBJModel m_model;
-
-	std::vector<gfx::Buffer*> m_ubos;
 
 	int m_transform_ubo_id = -1;
 	int m_camera_ubo_id = -1;

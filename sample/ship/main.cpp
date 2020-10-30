@@ -25,6 +25,8 @@ public:
 
 		init_ship();
 
+		init_cube();
+
 		p_camera = new kr::node::Camera("camera");
 		p_camera->set_aspect(1.6f);
 		p_camera->set_fov(90);
@@ -43,6 +45,8 @@ public:
 
 			p_ship->uniform(m_colors_location, m_colors.data());
 			p_ship->update();
+			p_cube->uniform(1, p_cube_texture);
+			p_cube->update();
 
 			p_device->render();
 		}
@@ -68,6 +72,33 @@ private:
 		p_ship->rotate(glm::vec3(0, 180, 0));
 	}
 
+	void init_cube()
+	{
+		m_cube_model = p_loader->load_model("cube.obj");
+
+		kr::res::ImageResource res = p_loader->load_image("./sample/ship/box.png");
+		kr::gfx::Image::Info image;
+		{
+			image.format     = res.format;
+			image.width      = res.width;
+			image.height     = res.height;
+			image.pixels     = res.pixels;
+			image.mag_filter = kr::gfx::Filter::Nearest;
+			image.min_filter = kr::gfx::Filter::Nearest;
+			image.gen_mipmap = true;
+		}
+		p_cube_texture = p_device->create_image(image);
+
+		kr::node::Mesh::Info mesh;
+		{
+			mesh.model = m_cube_model;
+			mesh.pipeline = p_cube_pipeline;
+		}
+		p_cube = new kr::node::Mesh("cube", p_renderer, p_loader, mesh);
+		p_cube->set_position(glm::vec3(10, -1, 0));
+		p_cube->rotate(glm::vec3(0, 0, 0));
+	}
+
 	void init_pipelines()
 	{
 		kr::gfx::Pipeline::Info info;
@@ -77,6 +108,13 @@ private:
 			info.fs.source = "./sample/ship/shader.frag";
 		}
 		p_ship_pipeline = p_device->create_pipeline(info);
+
+		{
+			info.name = "Cube";
+			info.vs.source = "./sample/ship/cube.vert";
+			info.fs.source = "./sample/ship/cube.frag";
+		}
+		p_cube_pipeline = p_device->create_pipeline(info);
 	}
 
 	void init_context()
@@ -103,6 +141,9 @@ private:
 private:
 	kr::gfx::Device* p_device;
 	kr::gfx::Pipeline* p_ship_pipeline;
+	kr::gfx::Pipeline* p_cube_pipeline;
+	kr::res::OBJModel m_cube_model;
+	kr::gfx::Image* p_cube_texture;
 	kr::res::OBJModel m_ship_model;
 	std::vector<glm::vec4> m_colors;
 	kr::event::EventCollector* p_event;
@@ -111,6 +152,7 @@ private:
 
 	kr::renderer::MeshRenderer* p_renderer;
 	kr::node::Mesh* p_ship;
+	kr::node::Mesh* p_cube;
 	kr::node::Camera* p_camera;
 };
 

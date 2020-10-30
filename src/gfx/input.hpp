@@ -1,6 +1,6 @@
 #pragma once
 
-#include <vector>
+#include <unordered_map>
 
 #include "buffer.hpp"
 #include "image.hpp"
@@ -14,6 +14,7 @@ struct Descriptor {
 	bool is_buffer;
 	bool is_image;
 
+	Descriptor() {}
 	Descriptor(Buffer* buffer)
 		: buffer(buffer), is_buffer(true), is_image(false) {}
 	Descriptor(Image* image)
@@ -24,7 +25,7 @@ struct Input {
 	Pipeline* pipeline;
 	Buffer* indices;
 	Buffer* vertices;
-	std::vector<Descriptor> descriptors;
+	std::unordered_map<int, Descriptor> descriptors;
 };
 
 }}

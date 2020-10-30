@@ -44,7 +44,12 @@ void Mesh::update()
 
 void Mesh::uniform(int index, void* data, size_t size, size_t offset)
 {
-	m_ubos[index]->write(data, size, offset);
+	p_input->descriptors[index].buffer->write(data, size, offset);
+}
+
+void Mesh::uniform(int index, gfx::Image* image)
+{
+	p_input->descriptors[index].image = image;
 }
 
 void Mesh::initialize()
@@ -90,8 +95,13 @@ void Mesh::initialize()
 		}
 
 		gfx::Buffer* buffer = p_device->create_buffer(info);
-		m_ubos.push_back(buffer);
-		p_input->descriptors.push_back(gfx::Descriptor(buffer));
+		p_input->descriptors[ubo.binding] = gfx::Descriptor(buffer);
+	}
+
+	gfx::Descriptor image;
+	image.is_image = true;
+	for (const auto& sampler : p_pipeline->get_fs_reflection().samplers) {
+		p_input->descriptors[sampler.binding] = image;
 	}
 }
 

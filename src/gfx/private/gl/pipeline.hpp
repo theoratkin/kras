@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <unordered_map>
 
 #include "gfx/pipeline.hpp"
 #include "scc/compiler_glsl.hpp"
@@ -39,7 +40,7 @@ public:
 	void bind();
 	void bind_index_buffer(gfx::Buffer* buffer, IndexType type);
 	void bind_vertex_buffer(gfx::Buffer* buffer);
-	void bind_descriptors(const std::vector<Descriptor>& descriptors);
+	void bind_descriptors(const std::unordered_map<int, Descriptor>& descriptors);
 	void draw(size_t vertices_count);
 
 private:

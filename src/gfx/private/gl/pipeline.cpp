@@ -123,15 +123,16 @@ void Pipeline::bind_vertex_buffer(gfx::Buffer* buffer)
 	}
 }
 
-void Pipeline::bind_descriptors(const std::vector<Descriptor>& descriptors)
+void Pipeline::bind_descriptors(const std::unordered_map<int, Descriptor>& descriptors)
 {
-	for (size_t i = 0; i < descriptors.size(); ++i) {
-		const Descriptor& desc = descriptors[i];
+	for (auto const& kv : descriptors)
+	{
+		const Descriptor& desc = kv.second;
 		if (desc.is_buffer) {
 			Buffer* buffer = dynamic_cast<Buffer*>(desc.buffer);
 			glBindBufferRange(
 				GL_UNIFORM_BUFFER,
-				i,
+				kv.first,
 				buffer->id(),
 				0,
 				desc.buffer->size()
@@ -139,7 +140,7 @@ void Pipeline::bind_descriptors(const std::vector<Descriptor>& descriptors)
 		}
 		else if (desc.is_image) {
 			Image* image = dynamic_cast<Image*>(desc.image);
-			glActiveTexture(GL_TEXTURE0 + i);
+			glActiveTexture(GL_TEXTURE0 + kv.first);
 			glBindTexture(
 				image->target(),
 				image->id()
@@ -179,6 +180,7 @@ Pipeline::CCResult Pipeline::cross_compile(Stage stage, const char* path)
 	BasicShaderReader reader;
 	CompilerSPIRV spirv(&reader);
 
+	std::cout << "Compiling " << path << " to SPIR-V" << std::endl;
 	auto spirv_binary = spirv.compile(path);
 
 	// Compiling resulting SPIR-V to selected GLSL version.
@@ -189,6 +191,7 @@ Pipeline::CCResult Pipeline::cross_compile(Stage stage, const char* path)
 		options.es = false;
 	}
 	res.reflection = glsl.reflect();
+	std::cout << "Cross-compiling " << path << " to GLSL" << std::endl;
 	res.source = glsl.compile(options);
 	res.stage = stage;
 
