@@ -43,9 +43,7 @@ public:
 		while (!p_event->is_close_requested()) {
 			p_event->poll();
 
-			p_ship->uniform(m_colors_location, m_colors.data());
 			p_ship->update();
-			p_cube->uniform(1, p_cube_texture);
 			p_cube->update();
 
 			p_device->render();
@@ -57,10 +55,11 @@ private:
 	{
 		m_ship_model = p_loader->load_model("ship.obj");
 
+		std::vector<glm::vec4> colors;
 		for (const auto& material : m_ship_model.materials)
-			m_colors.push_back(glm::make_vec4(material.diffuse));
+			colors.push_back(glm::make_vec4(material.diffuse));
 
-		m_colors_location = p_ship_pipeline->get_uniform_location("Colors");
+		int colors_location = p_ship_pipeline->get_uniform_location("Colors");
 
 		kr::node::Mesh::Info mesh;
 		{
@@ -70,6 +69,7 @@ private:
 		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader, mesh);
 		p_ship->set_position(glm::vec3(0, -1, 0));
 		p_ship->rotate(glm::vec3(0, 180, 0));
+		p_ship->uniform(colors_location, colors.data());
 	}
 
 	void init_cube()
@@ -97,6 +97,7 @@ private:
 		p_cube = new kr::node::Mesh("cube", p_renderer, p_loader, mesh);
 		p_cube->set_position(glm::vec3(10, -1, 0));
 		p_cube->rotate(glm::vec3(0, 0, 0));
+		p_cube->uniform(1, p_cube_texture);
 	}
 
 	void init_pipelines()
@@ -145,10 +146,8 @@ private:
 	kr::res::OBJModel m_cube_model;
 	kr::gfx::Image* p_cube_texture;
 	kr::res::OBJModel m_ship_model;
-	std::vector<glm::vec4> m_colors;
 	kr::event::EventCollector* p_event;
 	kr::res::Loader* p_loader;
-	int m_colors_location;
 
 	kr::renderer::MeshRenderer* p_renderer;
 	kr::node::Mesh* p_ship;
