@@ -3,6 +3,7 @@
 #define GLM_FORCE_RADIANS
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 #include <gfx/gfx.hpp>
 #include <res/res.hpp>
@@ -18,55 +19,11 @@ public:
 
 	void init()
 	{
-		// Device.
-		kr::gfx::Device::Info device;
-		{
-			device.driver = kr::gfx::Driver::OpenGL;
-			device.window.title = "Ship";
-			device.window.w = 1280;
-			device.window.h = 768;
-			device.window.x = 0;
-			device.window.y = 0;
-			device.window.resizable = true;
-		}
-		p_device = kr::gfx::create_device(device);
+		init_context();
 
-		// Pipeline.
-		kr::gfx::Pipeline::Info pipeline;
-		{
-			pipeline.name = "Ship";
-			pipeline.vs.source = "./sample/ship/shader.vert";
-			pipeline.fs.source = "./sample/ship/shader.frag";
-		}
-		p_pipeline = p_device->create_pipeline(pipeline);
+		init_pipelines();
 
-		// Model.
-		p_loader = new kr::res::Loader("./sample/ship");
-		m_model = p_loader->load_model("ship.obj");
-
-		for (const auto& material : m_model.materials) {
-			m_colors.push_back({
-				material.diffuse[0],
-				material.diffuse[1],
-				material.diffuse[2],
-				1.0f
-			});
-		}
-
-		m_colors_location = p_pipeline->get_uniform_location("Colors");
-
-		p_event = new kr::event::EventCollector();
-
-		p_renderer = new kr::renderer::MeshRenderer(p_device);
-
-		kr::node::Mesh::Info info;
-		{
-			info.model = m_model;
-			info.pipeline = p_pipeline;
-		}
-		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader, info);
-		p_ship->set_position(glm::vec3(0, -1, 0));
-		p_ship->rotate(glm::vec3(0, 180, 0));
+		init_ship();
 
 		p_camera = new kr::node::Camera("camera");
 		p_camera->set_aspect(1.6f);
@@ -92,9 +49,61 @@ public:
 	}
 
 private:
+	void init_ship()
+	{
+		m_ship_model = p_loader->load_model("ship.obj");
+
+		for (const auto& material : m_ship_model.materials)
+			m_colors.push_back(glm::make_vec4(material.diffuse));
+
+		m_colors_location = p_ship_pipeline->get_uniform_location("Colors");
+
+		kr::node::Mesh::Info mesh;
+		{
+			mesh.model = m_ship_model;
+			mesh.pipeline = p_ship_pipeline;
+		}
+		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader, mesh);
+		p_ship->set_position(glm::vec3(0, -1, 0));
+		p_ship->rotate(glm::vec3(0, 180, 0));
+	}
+
+	void init_pipelines()
+	{
+		kr::gfx::Pipeline::Info info;
+		{
+			info.name = "Ship";
+			info.vs.source = "./sample/ship/shader.vert";
+			info.fs.source = "./sample/ship/shader.frag";
+		}
+		p_ship_pipeline = p_device->create_pipeline(info);
+	}
+
+	void init_context()
+	{
+		kr::gfx::Device::Info device;
+		{
+			device.driver = kr::gfx::Driver::OpenGL;
+			device.window.title = "Ship";
+			device.window.w = 1280;
+			device.window.h = 768;
+			device.window.x = 0;
+			device.window.y = 0;
+			device.window.resizable = true;
+		}
+		p_device = kr::gfx::create_device(device);
+
+		p_loader = new kr::res::Loader("./sample/ship");
+
+		p_event = new kr::event::EventCollector();
+
+		p_renderer = new kr::renderer::MeshRenderer(p_device);
+	}
+
+private:
 	kr::gfx::Device* p_device;
-	kr::gfx::Pipeline* p_pipeline;
-	kr::res::OBJModel m_model;
+	kr::gfx::Pipeline* p_ship_pipeline;
+	kr::res::OBJModel m_ship_model;
 	std::vector<glm::vec4> m_colors;
 	kr::event::EventCollector* p_event;
 	kr::res::Loader* p_loader;
