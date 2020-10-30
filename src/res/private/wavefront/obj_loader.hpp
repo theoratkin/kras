@@ -31,6 +31,7 @@ struct OBJVertex {
 };
 
 struct OBJModel {
+	std::string path;
 	std::vector<uint32_t> indices;
 	std::vector<OBJVertex> vertices;
 	std::vector<tinyobj::material_t> materials;

@@ -119,6 +119,8 @@ OBJModel OBJLoader::load(const std::string& path)
 
 	//print_debug_info(model);
 
+	model.path = path;
+
 	return model;
 }
 
