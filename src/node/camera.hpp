@@ -25,6 +25,8 @@ public:
 		recalculate_projection_matrix();
 	}
 
+	virtual void update() override {}
+
 	glm::mat4 projection_matrix() const { return m_projection_matrix; }
 	glm::mat4 view_matrix() const
 	{

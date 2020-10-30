@@ -17,6 +17,26 @@ Mesh::~Mesh()
 	delete p_input;
 }
 
+void Mesh::update()
+{
+	glm::mat4 model = transform_matrix();
+	glm::mat4 view = p_renderer->camera()->view_matrix();
+	glm::mat4 proj = p_renderer->camera()->projection_matrix();
+	glm::mat4 mvp = proj * view * model;
+	if (m_transform_ubo_id != -1) {
+		if (m_mvp_offset != -1)
+			uniform(m_transform_ubo_id, &mvp, sizeof(mvp), m_mvp_offset);
+		if (m_model_offset != -1)
+			uniform(m_transform_ubo_id, &model, sizeof(model), m_model_offset);
+	}
+	if (m_camera_ubo_id != -1) {
+		if (m_view_offset != -1)
+			uniform(m_camera_ubo_id, &view, sizeof(view), m_view_offset);
+		if (m_proj_offset != -1)
+			uniform(m_camera_ubo_id, &proj, sizeof(proj), m_proj_offset);
+	}
+}
+
 void Mesh::set_model(const std::string& path)
 {
 	m_model = p_loader->load_model(path);
@@ -44,8 +64,27 @@ void Mesh::refresh()
 	ubos.insert(ubos.end(), fs_ubos.begin(), fs_ubos.end());
 
 	for (const auto& ubo : ubos) {
+		bool transform = ubo.name == "Transform";
+		bool camera = ubo.name == "Camera";
+		if (transform)
+			m_transform_ubo_id = ubo.binding;
+		if (camera)
+			m_camera_ubo_id = ubo.binding;
+
 		size_t size = 0;
 		for (const auto& member : ubo.members) {
+			if (transform) {
+				if (member.name == "mvp")
+					m_mvp_offset = size;
+				if (member.name == "model")
+					m_model_offset = size;
+			}
+			if (camera) {
+				if (member.name == "view")
+					m_view_offset = size;
+				if (member.name == "projection" || member.name == "proj")
+					m_proj_offset = size;
+			}
 			size += member.size;
 		}
 
@@ -61,9 +100,9 @@ void Mesh::refresh()
 	}
 }
 
-void Mesh::uniform(int index, void* data)
+void Mesh::uniform(int index, void* data, size_t size, size_t offset)
 {
-	m_ubos[index]->write(data);
+	m_ubos[index]->write(data, size, offset);
 }
 
 }}

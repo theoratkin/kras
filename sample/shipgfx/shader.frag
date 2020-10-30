@@ -5,7 +5,7 @@ layout(location = 0) flat in float v_materialID;
 
 layout(location = 0) out vec4 FragColor;
 
-layout(binding = 1) uniform Colors {
+layout(binding = 2) uniform Colors {
 	vec4 colors[6];
 } colors;
 

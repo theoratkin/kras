@@ -71,6 +71,8 @@ public:
 		p_camera->set_far(100.0f);
 		p_camera->set_position(glm::vec3(0, 0, -10));
 		p_camera->recalculate_projection_matrix();
+
+		p_renderer->set_camera(p_camera);
 	}
 
 	void run()
@@ -78,12 +80,8 @@ public:
 		while (!p_event->is_close_requested()) {
 			p_event->poll();
 
-			glm::mat4 model = p_ship->transform_matrix();
-			glm::mat4 view = p_camera->view_matrix();
-			glm::mat4 proj = p_camera->projection_matrix();
-			glm::mat4 mvp = proj * view * model;
-			p_ship->uniform(0, &mvp);
-			p_ship->uniform(1, m_colors.data());
+			p_ship->uniform(2, m_colors.data());
+			p_ship->update();
 
 			p_device->render();
 		}

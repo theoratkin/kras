@@ -20,6 +20,7 @@ public:
 	MeshRenderer(gfx::Device* device);
 
 	void set_camera(node::Camera* camera);
+	node::Camera* camera() { return p_camera; }
 
 	Resource add_model(gfx::Pipeline* pipeline, const res::OBJModel& model);
 

@@ -14,6 +14,9 @@ public:
 	Node(const std::string& name) : m_name(name) {}
 
 
+	virtual void update() = 0;
+
+
 	inline std::string name() const { return m_name; }
 
 	inline void set_name(const std::string& name) { m_name = name; }
