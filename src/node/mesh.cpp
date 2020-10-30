@@ -24,6 +24,8 @@ Mesh::~Mesh()
 
 void Mesh::update()
 {
+	if (!m_active)
+		return;
 	glm::mat4 model = transform_matrix();
 	glm::mat4 view = p_renderer->camera()->view_matrix();
 	glm::mat4 proj = p_renderer->camera()->projection_matrix();
