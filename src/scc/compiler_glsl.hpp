@@ -46,6 +46,7 @@ struct Resource {
 struct Reflection {
 	std::vector<Resource> input;
 	std::vector<Resource> uniform;
+	std::vector<Resource> samplers;
 };
 
 class CompilerGLSL {

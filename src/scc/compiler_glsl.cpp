@@ -142,7 +142,7 @@ Reflection CompilerGLSL::reflect()
 	//reflect_resource(ress.stage_outputs);
 	//reflect_resource(ress.subpass_inputs);
 	//reflect_resource(ress.storage_images);
-	//reflect_resource(ress.sampled_images);
+	reflect_resource(ress.sampled_images, reflection.samplers, ResourceType::SampledImage);
 	//reflect_resource(ress.atomic_counters);
 	//reflect_resource(ress.acceleration_structures);
 	//reflect_resource(ress.push_constant_buffers);
