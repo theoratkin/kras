@@ -52,6 +52,12 @@ void Mesh::uniform(int index, gfx::Image* image)
 	p_input->descriptors[index].image = image;
 }
 
+void Mesh::set_active(bool active)
+{
+	Node::set_active(active);
+	p_input->active = active;
+}
+
 void Mesh::initialize()
 {
 	auto res = p_renderer->add_model(p_pipeline, m_model);

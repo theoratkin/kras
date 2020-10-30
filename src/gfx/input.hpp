@@ -26,6 +26,7 @@ struct Input {
 	Buffer* indices;
 	Buffer* vertices;
 	std::unordered_map<int, Descriptor> descriptors;
+	bool active = true;
 };
 
 }}

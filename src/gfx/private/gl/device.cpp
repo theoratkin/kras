@@ -50,6 +50,8 @@ void Device::render()
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	for (const Input* input : m_inputs) {
+		if (!input->active)
+			continue;
 		Pipeline* pipeline = dynamic_cast<Pipeline*>(input->pipeline);
 		pipeline->bind();
 		pipeline->bind_index_buffer(input->indices, IndexType::UInt32);

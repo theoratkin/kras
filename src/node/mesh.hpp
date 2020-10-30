@@ -21,6 +21,7 @@ public:
 	~Mesh();
 
 	virtual void update() override;
+	virtual void set_active(bool active) override;
 
 	void uniform(int index, void* data, size_t size = 0, size_t offset = 0);
 	void uniform(int index, gfx::Image* image);

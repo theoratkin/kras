@@ -23,6 +23,7 @@ public:
 
 
 	inline bool active() const { return m_active; }
+	virtual void set_active(bool active) { m_active = active; }
 
 
 	glm::mat4 transform_matrix() const
