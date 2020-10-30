@@ -94,7 +94,6 @@ private:
 	kr::gfx::Pipeline* p_pipeline;
 	kr::res::OBJModel m_model;
 	std::vector<glm::vec4> m_colors;
-	kr::gfx::Input m_input;
 	kr::event::EventCollector* p_event;
 	kr::res::Loader* p_loader;
 
