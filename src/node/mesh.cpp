@@ -42,6 +42,11 @@ void Mesh::update()
 	}
 }
 
+void Mesh::uniform(int index, void* data, size_t size, size_t offset)
+{
+	m_ubos[index]->write(data, size, offset);
+}
+
 void Mesh::initialize()
 {
 	auto res = p_renderer->add_model(p_pipeline, m_model);
@@ -88,11 +93,6 @@ void Mesh::initialize()
 		m_ubos.push_back(buffer);
 		p_input->descriptors.push_back(gfx::Descriptor(buffer));
 	}
-}
-
-void Mesh::uniform(int index, void* data, size_t size, size_t offset)
-{
-	m_ubos[index]->write(data, size, offset);
 }
 
 }}
