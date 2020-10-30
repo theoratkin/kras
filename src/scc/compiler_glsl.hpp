@@ -9,6 +9,17 @@
 namespace kr {
 namespace scc {
 
+enum class Semantic {
+	Position,
+	Normal,
+	TexCoord,
+	Material,
+	Color,
+	Tangent,
+	Binormal,
+	Unknown
+};
+
 struct Type {
 	int size;
 	const char* name;
@@ -19,11 +30,14 @@ struct Resource {
 	std::string name;
 	int id;
 	Type type;
+	Semantic semantic = Semantic::Unknown;
 	int location = -1;
 	int set = -1;
 	int binding = -1;
 	int attachment = -1;
 	int count = -1;
+	int offset = 0;
+	int size = 0;
 	bool readonly = false;
 	bool writeonly = false;
 	std::vector<Resource> members;
@@ -45,8 +59,23 @@ public:
 	std::string compile(const Options& options);
 
 private:
+	enum class ResourceType {
+		UniformBuffer,
+		StorageBuffer,
+		StageInput,
+		StageOutput,
+		SubpassInput,
+		StorageImage,
+		SampledImage,
+		AtomicCounter,
+		AccelerationStructure,
+		PushConstantBuffer,
+		SeparateImage,
+		SeparateSampler
+	};
+
 	Type get_type(const spirv_cross::SPIRType& type);
-	void reflect_resource(const spirv_cross::SmallVector<spirv_cross::Resource>& ress, std::vector<Resource>& reflection);
+	void reflect_resource(const spirv_cross::SmallVector<spirv_cross::Resource>& ress, std::vector<Resource>& reflection, ResourceType restype);
 
 	ShaderReader* p_reader;
 	std::vector<uint32_t> m_spirv;

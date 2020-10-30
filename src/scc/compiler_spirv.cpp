@@ -10,6 +10,16 @@
 namespace kr {
 namespace scc {
 
+const char* k_semantic_names[] = {
+	"POSITION",
+	"NORMAL",
+	"TEXCOORD",
+	"MATERIAL",
+	"COLOR",
+	"TANGENT",
+	"BINORMAL"
+};
+
 bool CompilerSPIRV::glslang_initialized = false;
 
 CompilerSPIRV::CompilerSPIRV(ShaderReader* reader)
@@ -57,6 +67,14 @@ std::vector<uint32_t> CompilerSPIRV::compile(const std::string& path)
 	shader.setEnvInput(glslang::EShSourceGlsl, shader_type, glslang::EShClientVulkan, client_input_semantics_version);
 	shader.setEnvClient(glslang::EShClientVulkan, vulkan_client_version);
 	shader.setEnvTarget(glslang::EShTargetSpv, target_version);
+
+	// construct semantics mapping defines
+	// to be used in layout(location = SEMANTIC) inside GLSL
+	std::string def;
+	for (unsigned i = 0; i < sizeof(k_semantic_names) / sizeof(k_semantic_names[0]); ++i) {
+		def += std::string("#define ") + k_semantic_names[i] + " " + std::to_string(i) + "\n";
+	}
+	shader.setPreamble(def.c_str());
 
 	TBuiltInResource resources = k_default_limits;
 	EShMessages messages = (EShMessages) (EShMsgSpvRules | EShMsgVulkanRules);
