@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 namespace kr {
 namespace gfx {
 
@@ -12,6 +14,7 @@ enum class BufferUsage {
 class Buffer {
 public:
 	struct Info {
+		std::string name;
 		BufferUsage usage;
 		uint32_t size;
 		const void* data = nullptr;

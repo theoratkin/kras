@@ -1,0 +1,41 @@
+#pragma once
+
+#include <vector>
+#include <unordered_map>
+
+#include "gfx/device.hpp"
+#include "node/camera.hpp"
+#include "res/res.hpp"
+
+namespace kr {
+namespace renderer {
+
+class MeshRenderer {
+public:
+	struct Resource {
+		gfx::Buffer* indices;
+		gfx::Buffer* vertices;
+	};
+
+	MeshRenderer(gfx::Device* device);
+
+	void set_camera(node::Camera* camera);
+
+	Resource add_model(gfx::Pipeline* pipeline, const res::OBJModel& model);
+
+	bool has_model(gfx::Pipeline* pipeline, const std::string& name);
+
+	gfx::Device* device() const { return p_device; }
+	
+private:
+	struct Resources {
+		std::unordered_map<std::string, Resource> models;
+	};
+
+	std::unordered_map<gfx::Pipeline*, Resources*> m_resources;
+
+	gfx::Device* p_device;
+	node::Camera* p_camera;
+};
+
+}}

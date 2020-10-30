@@ -1,15 +1,16 @@
 #pragma once
 
 #include "vertex_input.hpp"
+#include "scc/compiler_glsl.hpp"
 
 namespace kr {
 namespace gfx {
 
+enum class IndexType { UInt16, UInt32 };
+
 struct Shader {
 	const char* source = nullptr;
 };
-
-enum class IndexType { UInt16, UInt32 };
 
 class Pipeline {
 public:
@@ -21,6 +22,9 @@ public:
 	};
 
 	virtual ~Pipeline() {}
+
+	virtual scc::Reflection get_vs_reflection() = 0;
+	virtual scc::Reflection get_fs_reflection() = 0;
 };
 
 }}

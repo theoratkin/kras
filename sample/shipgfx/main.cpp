@@ -8,13 +8,9 @@
 #include <res/res.hpp>
 #include <event/event_collector.hpp>
 #include <node/node.hpp>
+#include <node/mesh.hpp>
 #include <node/camera.hpp>
-
-struct Vertex {
-	glm::vec3 pos;
-	glm::vec3 normal;
-	float material;
-};
+#include <renderer/mesh.hpp>
 
 class App {
 public:
@@ -57,58 +53,16 @@ public:
 			});
 		}
 
-		kr::gfx::Buffer::Info buffer;
-
-		// Index buffer.
-		{
-			buffer.usage = kr::gfx::BufferUsage::Index;
-			buffer.size = m_model.indices_sizeb();
-			buffer.data = m_model.indices.data();
-		}
-		p_indices = p_device->create_buffer(buffer);
-
-		std::vector<Vertex> vertices;
-		vertices.reserve(m_model.vertices.size());
-		for (const kr::res::OBJVertex& v : m_model.vertices)
-			vertices.push_back({v.pos, v.normal, v.material});
-
-		// Vertex buffer.
-		{
-			buffer.usage = kr::gfx::BufferUsage::Vertex;
-			buffer.size = vertices.size() * sizeof(Vertex);
-			buffer.data = vertices.data();
-		}
-		p_vertices = p_device->create_buffer(buffer);
-
-		// Transform.
-		{
-			buffer.usage = kr::gfx::BufferUsage::Uniform;
-			buffer.size = sizeof(glm::mat4);
-		}
-		p_transform = p_device->create_buffer(buffer);
-
-		// Colors.
-		{
-			buffer.usage = kr::gfx::BufferUsage::Uniform;
-			buffer.size = m_colors.size() * sizeof(m_colors[0]);
-		}
-		p_colors = p_device->create_buffer(buffer);
-
-		// Input.
-		m_input.indices = p_indices;
-		m_input.vertices = p_vertices;
-		m_input.descriptors = {
-			kr::gfx::Descriptor(p_transform),
-			kr::gfx::Descriptor(p_colors)
-		};
-		m_input.pipeline = p_pipeline;
-		p_device->add_input(m_input);
-
 		p_event = new kr::event::EventCollector();
 
-		p_ship = new kr::node::Node("ship");
+		p_renderer = new kr::renderer::MeshRenderer(p_device);
+
+		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader);
 		p_ship->set_position(glm::vec3(0, -1, 0));
 		p_ship->rotate(glm::vec3(0, 180, 0));
+		p_ship->set_model(m_model);
+		p_ship->set_pipeline(p_pipeline);
+		p_ship->refresh();
 
 		p_camera = new kr::node::Camera("camera");
 		p_camera->set_aspect(1.6f);
@@ -128,8 +82,8 @@ public:
 			glm::mat4 view = p_camera->view_matrix();
 			glm::mat4 proj = p_camera->projection_matrix();
 			glm::mat4 mvp = proj * view * model;
-			p_transform->write(&mvp);
-			p_colors->write(m_colors.data());
+			p_ship->uniform(0, &mvp);
+			p_ship->uniform(1, m_colors.data());
 
 			p_device->render();
 		}
@@ -139,16 +93,13 @@ private:
 	kr::gfx::Device* p_device;
 	kr::gfx::Pipeline* p_pipeline;
 	kr::res::OBJModel m_model;
-	kr::gfx::Buffer* p_indices;
-	kr::gfx::Buffer* p_vertices;
-	kr::gfx::Buffer* p_transform;
-	kr::gfx::Buffer* p_colors;
 	std::vector<glm::vec4> m_colors;
 	kr::gfx::Input m_input;
 	kr::event::EventCollector* p_event;
 	kr::res::Loader* p_loader;
 
-	kr::node::Node* p_ship;
+	kr::renderer::MeshRenderer* p_renderer;
+	kr::node::Mesh* p_ship;
 	kr::node::Camera* p_camera;
 };
 

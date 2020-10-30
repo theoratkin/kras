@@ -43,7 +43,7 @@ public:
 	virtual Buffer* create_buffer(const Buffer::Info& info) = 0;
 	virtual Image* create_image(const Image::Info& info) = 0;
 
-	virtual void add_input(const Input& input) = 0;
+	virtual void add_input(Input* input) = 0;
 
 	virtual void render() = 0;
 };

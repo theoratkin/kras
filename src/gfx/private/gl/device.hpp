@@ -17,7 +17,7 @@ public:
 	virtual gfx::Buffer* create_buffer(const gfx::Buffer::Info& info) override;
 	virtual gfx::Image* create_image(const gfx::Image::Info& info) override;
 
-	virtual void add_input(const gfx::Input& input) override;
+	virtual void add_input(gfx::Input* input) override;
 
 	virtual void render() override;
 
@@ -29,7 +29,7 @@ private:
 	SDL_Window* p_window;
 	SDL_GLContext m_context;
 
-	std::vector<gfx::Input> m_inputs;
+	std::vector<gfx::Input*> m_inputs;
 };
 
 }}}

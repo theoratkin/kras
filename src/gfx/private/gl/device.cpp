@@ -39,7 +39,7 @@ gfx::Image* Device::create_image(const gfx::Image::Info& info)
 	return new Image(info);
 }
 
-void Device::add_input(const gfx::Input& input)
+void Device::add_input(gfx::Input* input)
 {
 	m_inputs.push_back(input);
 }
@@ -49,13 +49,13 @@ void Device::render()
 	glClearColor(0, 0, 0, 1);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	for (const Input& input : m_inputs) {
-		Pipeline* pipeline = dynamic_cast<Pipeline*>(input.pipeline);
+	for (const Input* input : m_inputs) {
+		Pipeline* pipeline = dynamic_cast<Pipeline*>(input->pipeline);
 		pipeline->bind();
-		pipeline->bind_index_buffer(input.indices, IndexType::UInt32);
-		pipeline->bind_vertex_buffer(input.vertices);
-		pipeline->bind_descriptors(input.descriptors);
-		pipeline->draw(input.indices->size() / sizeof(uint32_t));
+		pipeline->bind_index_buffer(input->indices, IndexType::UInt32);
+		pipeline->bind_vertex_buffer(input->vertices);
+		pipeline->bind_descriptors(input->descriptors);
+		pipeline->draw(input->indices->size() / sizeof(uint32_t));
 	}
 
 	SDL_GL_SwapWindow(p_window);

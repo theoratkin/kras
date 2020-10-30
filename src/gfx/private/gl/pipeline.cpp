@@ -46,6 +46,9 @@ Pipeline::Pipeline(const Info& info)
 			kr::gfx::VertexInput::BindingDesc(0, size, kr::gfx::VertexInput::Rate::Vertex)
 		};
 	}
+
+	m_vs_reflection = vsres.reflection;
+	m_fs_reflection = fsres.reflection;
 }
 
 Pipeline::~Pipeline()

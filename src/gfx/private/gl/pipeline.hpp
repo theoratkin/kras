@@ -31,6 +31,9 @@ public:
 	Pipeline(const Info& info);
 	~Pipeline();
 
+	virtual scc::Reflection get_vs_reflection() override { return m_vs_reflection; }
+	virtual scc::Reflection get_fs_reflection() override { return m_fs_reflection; }
+
 	void bind();
 	void bind_index_buffer(gfx::Buffer* buffer, IndexType type);
 	void bind_vertex_buffer(gfx::Buffer* buffer);
@@ -48,6 +51,9 @@ private:
 	unsigned m_vertex_array;
 	GLenum m_index_type;
 	VertexInput m_input;
+
+	scc::Reflection m_vs_reflection;
+	scc::Reflection m_fs_reflection;
 
 	// Shaders.
 	std::vector<GLuint> m_stages_id;
