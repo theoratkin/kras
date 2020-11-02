@@ -5,6 +5,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include <core/time.hpp>
 #include <gfx/gfx.hpp>
 #include <res/res.hpp>
 #include <event/event_collector.hpp>
@@ -40,8 +41,12 @@ public:
 
 	void run()
 	{
+		kr::Time time;
 		while (!p_event->is_close_requested()) {
 			p_event->poll();
+			time.update();
+
+			p_cube->rotate(glm::vec3(0, 10, 0), time.delta());
 
 			p_ship->update();
 			p_cube->update();
