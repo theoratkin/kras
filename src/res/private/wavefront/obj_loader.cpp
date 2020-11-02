@@ -53,7 +53,7 @@ OBJModel OBJLoader::load(const std::string& path)
 
 	Resource obj_res = p_res_mngr->load(path);
 	Resource mat_res;
-	ResourceStreamBuf obj_streambuf = obj_res.streambuf();
+	Resource::StreamBuf obj_streambuf = obj_res.streambuf();
 	std::istream obj_stream(&obj_streambuf);
 
 	tinyobj::MaterialStreamReader* mat_reader = nullptr;
@@ -61,7 +61,7 @@ OBJModel OBJLoader::load(const std::string& path)
 	bool has_material = p_res_mngr->exists(mat_path);
 	if (has_material) {
 		mat_res = p_res_mngr->load(mat_path);
-		ResourceStreamBuf mat_streambuf = mat_res.streambuf();
+		Resource::StreamBuf mat_streambuf = mat_res.streambuf();
 		std::istream mat_stream(&mat_streambuf);
 		mat_reader = new tinyobj::MaterialStreamReader(mat_stream);
 	}
