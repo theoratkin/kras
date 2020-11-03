@@ -82,6 +82,9 @@ int Pipeline::get_uniform_location(const std::string& name)
 	for (const Resource& res : m_fs_reflection.uniform)
 		if (res.name == name)
 			return res.binding;
+	for (const Resource& res : m_fs_reflection.samplers)
+		if (res.name == name)
+			return res.binding;
 	return -1;
 }
 

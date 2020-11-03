@@ -24,7 +24,9 @@ public:
 	virtual void set_active(bool active) override;
 
 	void uniform(int index, void* data, size_t size = 0, size_t offset = 0);
+	void uniform(const std::string& name, void* data, size_t size = 0, size_t offset = 0);
 	void uniform(int index, gfx::Image* image);
+	void uniform(const std::string& name, gfx::Image* image);
 
 private:
 	void initialize();

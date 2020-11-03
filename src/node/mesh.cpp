@@ -49,9 +49,21 @@ void Mesh::uniform(int index, void* data, size_t size, size_t offset)
 	p_input->descriptors[index].buffer->write(data, size, offset);
 }
 
+void Mesh::uniform(const std::string& name, void* data, size_t size, size_t offset)
+{
+	int loc = p_input->pipeline->get_uniform_location(name);
+	uniform(loc, data, size, offset);
+}
+
 void Mesh::uniform(int index, gfx::Image* image)
 {
 	p_input->descriptors[index].image = image;
+}
+
+void Mesh::uniform(const std::string& name, gfx::Image* image)
+{
+	int loc = p_input->pipeline->get_uniform_location(name);
+	uniform(loc, image);
 }
 
 void Mesh::set_active(bool active)

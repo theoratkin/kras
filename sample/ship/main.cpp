@@ -64,8 +64,6 @@ private:
 		for (const auto& material : m_ship_model.materials)
 			colors.push_back(glm::make_vec4(material.diffuse));
 
-		int colors_location = p_ship_pipeline->get_uniform_location("Colors");
-
 		kr::node::Mesh::Info mesh;
 		{
 			mesh.model = m_ship_model;
@@ -74,7 +72,7 @@ private:
 		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader, mesh);
 		p_ship->set_position(glm::vec3(0, -1, 0));
 		p_ship->rotate(glm::vec3(0, 180, 0));
-		p_ship->uniform(colors_location, colors.data());
+		p_ship->uniform("Colors", colors.data());
 	}
 
 	void init_cube()
@@ -102,7 +100,7 @@ private:
 		p_cube = new kr::node::Mesh("cube", p_renderer, p_loader, mesh);
 		p_cube->set_position(glm::vec3(10, -1, 0));
 		p_cube->rotate(glm::vec3(0, 0, 0));
-		p_cube->uniform(1, p_cube_texture);
+		p_cube->uniform("texsampler", p_cube_texture);
 	}
 
 	void init_pipelines()
