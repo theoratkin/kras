@@ -19,7 +19,7 @@ void MeshRenderer::set_camera(node::Camera* camera)
 	p_camera = camera;
 }
 
-MeshRenderer::Resource MeshRenderer::add_model(gfx::Pipeline* pipeline, const res::OBJModel& model)
+MeshRenderer::Resource MeshRenderer::add_model(gfx::Pipeline* pipeline, const res::Model& model)
 {
 	if (has_model(pipeline, model.path))
 		return m_resources[pipeline]->models[model.path];
@@ -29,7 +29,7 @@ MeshRenderer::Resource MeshRenderer::add_model(gfx::Pipeline* pipeline, const re
 	// Index buffer.
 	{
 		buffer.usage = kr::gfx::BufferUsage::Index;
-		buffer.size = model.indices_sizeb();
+		buffer.size = model.indices.size() * sizeof(model.indices[0]);
 		buffer.data = model.indices.data();
 	}
 	gfx::Buffer* indices = p_device->create_buffer(buffer);
@@ -44,7 +44,7 @@ MeshRenderer::Resource MeshRenderer::add_model(gfx::Pipeline* pipeline, const re
 	char* sel_vertices = new char[attrsize * model.vertices.size()];
 
 	for (size_t i = 0; i < model.vertices.size(); ++i) {
-		const res::OBJVertex& v = model.vertices[i]; 
+		const res::Model::Vertex& v = model.vertices[i]; 
 		for (const Attribute& attr : attributes) {
 			void* ptr = sel_vertices + attrsize * i + attr.offset;
 			switch (attr.semantic) {

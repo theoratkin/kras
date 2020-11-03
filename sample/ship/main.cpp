@@ -81,7 +81,7 @@ private:
 	{
 		m_cube_model = p_loader->load_model("cube.obj");
 
-		kr::res::ImageResource res = p_loader->load_image("./sample/ship/box.png");
+		kr::res::Image res = p_loader->load_image("./sample/ship/box.png");
 		kr::gfx::Image::Info image;
 		{
 			image.format     = res.format;
@@ -148,9 +148,9 @@ private:
 	kr::gfx::Device* p_device;
 	kr::gfx::Pipeline* p_ship_pipeline;
 	kr::gfx::Pipeline* p_cube_pipeline;
-	kr::res::OBJModel m_cube_model;
+	kr::res::Model m_cube_model;
 	kr::gfx::Image* p_cube_texture;
-	kr::res::OBJModel m_ship_model;
+	kr::res::Model m_ship_model;
 	kr::event::EventCollector* p_event;
 	kr::res::Loader* p_loader;
 

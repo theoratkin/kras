@@ -13,7 +13,7 @@ namespace node {
 class Mesh : public Node {
 public:
 	struct Info {
-		res::OBJModel model;
+		res::Model model;
 		gfx::Pipeline* pipeline;
 	};
 
@@ -34,7 +34,7 @@ private:
 	gfx::Pipeline* p_pipeline;
 	renderer::MeshRenderer* p_renderer;
 	res::Loader* p_loader;
-	res::OBJModel m_model;
+	res::Model m_model;
 
 	int m_transform_ubo_id = -1;
 	int m_camera_ubo_id = -1;

@@ -3,46 +3,16 @@
 #include <iostream>
 
 #include "obj_loader.hpp"
+#include "res/loader.hpp"
 #include "core/filesys.hpp"
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include "tinyobjloader/tiny_obj_loader.h"
 
-template <class T>
-inline void hash_combine(std::size_t& seed, const T& v)
-{
-    std::hash<T> hasher;
-    seed ^= hasher(v) + 0x9e3779b9 + (seed<<6) + (seed>>2);
-}
-
-namespace std {
-    template<>
-	struct hash<kr::res::OBJVertex> {
-		size_t operator()(kr::res::OBJVertex const& vertex) const
-		{
-			size_t hash = 0;
-			hash_combine<glm::vec3>(hash, vertex.pos);
-			hash_combine<glm::vec3>(hash, vertex.normal);
-			hash_combine<glm::vec2>(hash, vertex.texcoord);
-			hash_combine<glm::vec3>(hash, vertex.color);
-			hash_combine<float>(hash, vertex.material);
-#if 0
-			size_t h1 = hash<glm::vec3>()(vertex.pos);
-			size_t h2 = hash<glm::vec3>()(vertex.normal);
-			size_t h3 = hash<glm::vec2>()(vertex.texcoord);
-			size_t h4 = hash<glm::vec3>()(vertex.color);
-			size_t h5 = hash<uint32_t>()(vertex.material);
-			return ((h1 ^ (h2 << 1)) >> 1) ^ (h3 << 1);
-#endif
-			return hash;
-		}
-    };
-}
-
 namespace kr {
 namespace res {
 
-OBJModel OBJLoader::load(const std::string& path)
+Model OBJLoader::load(const std::string& path)
 {
 	tinyobj::attrib_t attrib;
 	std::vector<tinyobj::shape_t> shapes;
@@ -51,17 +21,17 @@ OBJModel OBJLoader::load(const std::string& path)
 
 	std::cout << "Loading model `" << path << "'\n\n";
 
-	Resource obj_res = p_res_mngr->load(path);
-	Resource mat_res;
-	Resource::StreamBuf obj_streambuf = obj_res.streambuf();
+	Data obj_res = p_loader->load(path);
+	Data mat_res;
+	Data::StreamBuf obj_streambuf = obj_res.streambuf();
 	std::istream obj_stream(&obj_streambuf);
 
 	tinyobj::MaterialStreamReader* mat_reader = nullptr;
 	std::string mat_path = Filesys::remove_suffix(path) + ".mtl";
-	bool has_material = p_res_mngr->exists(mat_path);
+	bool has_material = p_loader->exists(mat_path);
 	if (has_material) {
-		mat_res = p_res_mngr->load(mat_path);
-		Resource::StreamBuf mat_streambuf = mat_res.streambuf();
+		mat_res = p_loader->load(mat_path);
+		Data::StreamBuf mat_streambuf = mat_res.streambuf();
 		std::istream mat_stream(&mat_streambuf);
 		mat_reader = new tinyobj::MaterialStreamReader(mat_stream);
 	}
@@ -82,9 +52,9 @@ OBJModel OBJLoader::load(const std::string& path)
 	if (!success)
 		throw std::runtime_error("Failed to load model " + path);
 	
-	std::unordered_map<OBJVertex, uint32_t> unique_vertices = {};
+	std::unordered_map<Model::Vertex, uint32_t> unique_vertices = {};
 
-	OBJModel model;
+	Model model;
 	for (const auto& shape : shapes) {
 		// Loop over faces.
 		size_t index_offset = 0;
@@ -114,7 +84,12 @@ OBJModel OBJLoader::load(const std::string& path)
 
 	if (has_material) {
 		delete mat_reader;
-		model.materials = materials;
+		for (const auto& m : materials) {
+			Model::Material mat;
+			mat.name = m.name;
+			mat.diffuse = glm::vec3(m.diffuse[0], m.diffuse[1], m.diffuse[2]);
+			model.materials.push_back(mat);
+		}
 	}
 
 	//print_debug_info(model);
@@ -124,9 +99,9 @@ OBJModel OBJLoader::load(const std::string& path)
 	return model;
 }
 
-OBJVertex OBJLoader::create_vertex(const tinyobj::attrib_t& attrib, const tinyobj::index_t& index)
+Model::Vertex OBJLoader::create_vertex(const tinyobj::attrib_t& attrib, const tinyobj::index_t& index)
 {
-	OBJVertex vertex = {};
+	Model::Vertex vertex = {};
 
 	vertex.pos = {
 		attrib.vertices[3 * index.vertex_index + 0],
@@ -163,7 +138,7 @@ OBJVertex OBJLoader::create_vertex(const tinyobj::attrib_t& attrib, const tinyob
 	return vertex;
 }
 
-void OBJLoader::print_debug_info(const OBJModel& model)
+void OBJLoader::print_debug_info(const Model& model)
 {
 	for (const auto& material : model.materials) {
 		std::cout
@@ -175,7 +150,7 @@ void OBJLoader::print_debug_info(const OBJModel& model)
 
 	std::set<int> materials_used;
 
-	for (const OBJVertex& vertex : model.vertices)
+	for (const Model::Vertex& vertex : model.vertices)
 		if (materials_used.find(vertex.material) == materials_used.end())
 			materials_used.insert(vertex.material);
 

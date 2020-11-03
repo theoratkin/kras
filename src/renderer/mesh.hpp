@@ -22,7 +22,7 @@ public:
 	void set_camera(node::Camera* camera);
 	node::Camera* camera() { return p_camera; }
 
-	Resource add_model(gfx::Pipeline* pipeline, const res::OBJModel& model);
+	Resource add_model(gfx::Pipeline* pipeline, const res::Model& model);
 
 	bool has_model(gfx::Pipeline* pipeline, const std::string& name);
 
