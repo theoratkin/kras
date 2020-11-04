@@ -108,8 +108,8 @@ private:
 		kr::gfx::Pipeline::Info info;
 		{
 			info.name = "Ship";
-			info.vs.source = "./sample/ship/shader.vert";
-			info.fs.source = "./sample/ship/shader.frag";
+			info.vs.source = "./sample/ship/ship.vert";
+			info.fs.source = "./sample/ship/ship.frag";
 		}
 		p_ship_pipeline = p_device->create_pipeline(info);
 
