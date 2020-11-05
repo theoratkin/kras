@@ -3,7 +3,7 @@
 
 #include "core/filesys.hpp"
 
-#include "scc/shader_reader.hpp"
+#include "res/reader.hpp"
 #include "scc/compiler_spirv.hpp"
 
 #include "pipeline.hpp"
@@ -180,7 +180,7 @@ Pipeline::CCResult Pipeline::cross_compile(Stage stage, const char* path)
 	CCResult res;
 
 	// Compiling original GLSL to SPIR-V.
-	BasicShaderReader reader;
+	FileReader reader;
 	CompilerSPIRV spirv(&reader);
 
 	std::cout << "Compiling " << path << " to SPIR-V" << std::endl;

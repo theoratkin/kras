@@ -16,7 +16,7 @@ namespace scc {
  */
 class DirStackFileIncluder : public glslang::TShader::Includer {
 public:
-	DirStackFileIncluder(ShaderReader* reader) : p_reader(reader) { }
+	DirStackFileIncluder(Reader* reader) : p_reader(reader) { }
 
 	virtual ~DirStackFileIncluder() override { }
 
@@ -111,7 +111,7 @@ protected:
 	std::vector<std::string> m_directory_stack;
 	int m_external_local_directory_count = 0;
 	char* p_content;
-	ShaderReader* p_reader;
+	Reader* p_reader;
 };
 
 }}

@@ -6,10 +6,9 @@
 namespace kr {
 namespace scc {
 
-// A class that reads shader's source.
-class ShaderReader {
+class Reader {
 public:
-	virtual ~ShaderReader() {}
+	virtual ~Reader() {}
 
 	virtual bool exists(const char* path) const = 0;
 	virtual void open(const char* path) = 0;
@@ -18,10 +17,9 @@ public:
 	virtual void close() = 0;
 };
 
-// Basic implementation of ShaderReader.
-class BasicShaderReader : public ShaderReader {
+class FileReader : public Reader {
 public:
-	~BasicShaderReader() {}
+	~FileReader() {}
 
 	virtual bool exists(const char* path) const override;
 	virtual void open(const char* path) override;
