@@ -26,7 +26,7 @@ Device::~Device()
 
 gfx::Pipeline* Device::create_pipeline(const gfx::Pipeline::Info& info)
 {
-	return new Pipeline(info);
+	return new Pipeline(info, this);
 }
 
 gfx::Buffer* Device::create_buffer(const gfx::Buffer::Info& info)

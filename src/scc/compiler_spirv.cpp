@@ -22,7 +22,7 @@ const char* k_semantic_names[] = {
 
 bool CompilerSPIRV::glslang_initialized = false;
 
-CompilerSPIRV::CompilerSPIRV(Reader* reader)
+CompilerSPIRV::CompilerSPIRV(res::Reader* reader)
 	: p_reader(reader)
 {
 }

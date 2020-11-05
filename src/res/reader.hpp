@@ -4,33 +4,44 @@
 #include <fstream>
 
 namespace kr {
-namespace scc {
+namespace res {
 
 class Reader {
 public:
 	virtual ~Reader() {}
 
-	virtual bool exists(const char* path) const = 0;
-	virtual void open(const char* path) = 0;
+	virtual bool exists(const std::string& path) const = 0;
+	virtual void open(const std::string& path) = 0;
 	virtual void read(char* data) = 0;
 	virtual size_t length() const = 0;
 	virtual void close() = 0;
+
+	virtual std::string resolve(const std::string& path) const = 0;
 };
 
 class FileReader : public Reader {
 public:
-	~FileReader() {}
-
-	virtual bool exists(const char* path) const override;
-	virtual void open(const char* path) override;
+	virtual bool exists(const std::string& path) const override;
+	virtual void open(const std::string& path) override;
 	virtual void read(char* data) override;
 	virtual size_t length() const override;
 	virtual void close() override;
 
-private:
+	virtual std::string resolve(const std::string& path) const override;
+
+protected:
 	std::ifstream m_file;
-	char* m_content = nullptr;
 	size_t m_length = 0;
+};
+
+class ProjectFileReader : public FileReader {
+public:
+	ProjectFileReader(const std::string project_path);
+
+	virtual std::string resolve(const std::string& path) const override;
+
+protected:
+	std::string m_project_path;
 };
 
 }}

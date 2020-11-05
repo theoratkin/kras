@@ -2,16 +2,16 @@
 #include "core/filesys.hpp"
 
 namespace kr {
-namespace scc {
+namespace res {
 
-bool FileReader::exists(const char* path) const
+bool FileReader::exists(const std::string& path) const
 {
-	return Filesys::file_exists(path);
+	return Filesys::file_exists(resolve(path));
 }
 
-void FileReader::open(const char* path)
+void FileReader::open(const std::string& path)
 {
-	m_file.open(path, std::ios_base::binary | std::ios_base::ate);
+	m_file.open(resolve(path), std::ios_base::binary | std::ios_base::ate);
 	m_length = m_file.tellg();
 }
 
@@ -30,6 +30,26 @@ void FileReader::close()
 {
 	m_file.close();
 	m_length = 0;
+}
+
+std::string FileReader::resolve(const std::string& path) const
+{
+	return path;
+}
+
+ProjectFileReader::ProjectFileReader(const std::string project_path)
+	: m_project_path(project_path)
+{
+}
+
+std::string ProjectFileReader::resolve(const std::string& path) const
+{
+	static const std::string prefix = "res://";
+	std::string r = path;
+	if (!path.compare(0, prefix.size(), prefix))
+		r = path.substr(prefix.size());
+
+	return m_project_path + "/" + r;
 }
 
 }}

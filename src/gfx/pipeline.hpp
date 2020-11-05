@@ -1,6 +1,7 @@
 #pragma once
 
 #include "vertex_input.hpp"
+#include "res/reader.hpp"
 #include "scc/compiler_glsl.hpp"
 
 namespace kr {
@@ -19,6 +20,7 @@ public:
 		Shader vs;
 		Shader fs;
 		VertexInput input;
+		res::Reader* reader;
 	};
 
 	virtual ~Pipeline() {}

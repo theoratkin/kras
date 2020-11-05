@@ -6,6 +6,7 @@
 #include "res/reader.hpp"
 #include "scc/compiler_spirv.hpp"
 
+#include "device.hpp"
 #include "pipeline.hpp"
 #include "format.hpp"
 #include "image.hpp"
@@ -16,7 +17,8 @@ namespace kr {
 namespace gfx {
 namespace gl {
 
-Pipeline::Pipeline(const Info& info)
+Pipeline::Pipeline(const Info& info, Device* device)
+	: p_device(device), p_reader(info.reader)
 {
 	glGenVertexArrays(1, &m_vertex_array);
 
@@ -180,8 +182,7 @@ Pipeline::CCResult Pipeline::cross_compile(Stage stage, const char* path)
 	CCResult res;
 
 	// Compiling original GLSL to SPIR-V.
-	FileReader reader;
-	CompilerSPIRV spirv(&reader);
+	CompilerSPIRV spirv(p_reader);
 
 	std::cout << "Compiling " << path << " to SPIR-V" << std::endl;
 	auto spirv_binary = spirv.compile(path);

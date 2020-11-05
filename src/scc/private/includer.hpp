@@ -7,6 +7,8 @@
 
 #include <glslang/Public/ShaderLang.h>
 
+#include "res/reader.hpp"
+
 namespace kr {
 namespace scc {
 
@@ -16,7 +18,7 @@ namespace scc {
  */
 class DirStackFileIncluder : public glslang::TShader::Includer {
 public:
-	DirStackFileIncluder(Reader* reader) : p_reader(reader) { }
+	DirStackFileIncluder(res::Reader* reader) : p_reader(reader) { }
 
 	virtual ~DirStackFileIncluder() override { }
 
@@ -111,7 +113,7 @@ protected:
 	std::vector<std::string> m_directory_stack;
 	int m_external_local_directory_count = 0;
 	char* p_content;
-	Reader* p_reader;
+	res::Reader* p_reader;
 };
 
 }}

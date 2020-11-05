@@ -108,15 +108,17 @@ private:
 		kr::gfx::Pipeline::Info info;
 		{
 			info.name = "Ship";
-			info.vs.source = "./sample/ship/ship.vert";
-			info.fs.source = "./sample/ship/ship.frag";
+			info.vs.source = "ship.vert";
+			info.fs.source = "ship.frag";
+			info.reader = p_reader;
 		}
 		p_ship_pipeline = p_device->create_pipeline(info);
 
 		{
 			info.name = "Cube";
-			info.vs.source = "./sample/ship/cube.vert";
-			info.fs.source = "./sample/ship/cube.frag";
+			info.vs.source = "cube.vert";
+			info.fs.source = "cube.frag";
+			info.reader = p_reader;
 		}
 		p_cube_pipeline = p_device->create_pipeline(info);
 	}
@@ -135,6 +137,8 @@ private:
 		}
 		p_device = kr::gfx::create_device(device);
 
+		p_reader = new kr::res::ProjectFileReader("./sample/ship");
+
 		p_loader = new kr::res::Loader("./sample/ship");
 
 		p_event = new kr::event::EventCollector();
@@ -150,6 +154,7 @@ private:
 	kr::gfx::Image* p_cube_texture;
 	kr::res::Model m_ship_model;
 	kr::event::EventCollector* p_event;
+	kr::res::ProjectFileReader* p_reader;
 	kr::res::Loader* p_loader;
 
 	kr::renderer::MeshRenderer* p_renderer;

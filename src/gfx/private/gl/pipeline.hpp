@@ -15,6 +15,8 @@ namespace kr {
 namespace gfx {
 namespace gl {
 
+class Device;
+
 enum class Stage {
 	Vertex,
 	Fragment
@@ -29,7 +31,7 @@ private:
 	};
 
 public:
-	Pipeline(const Info& info);
+	Pipeline(const Info& info, Device* device);
 	~Pipeline();
 
 	virtual scc::Reflection get_vs_reflection() override { return m_vs_reflection; }
@@ -51,6 +53,9 @@ private:
 	GLenum get_gl_stage(Stage stage);
 
 private:
+	Device* p_device;
+	res::Reader* p_reader;
+
 	unsigned m_vertex_array;
 	GLenum m_index_type;
 	VertexInput m_input;
