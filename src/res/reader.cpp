@@ -15,10 +15,10 @@ void FileReader::open(const std::string& path)
 	m_length = m_file.tellg();
 }
 
-void FileReader::read(char* data)
+void FileReader::read(void* data)
 {
 	m_file.seekg(0, m_file.beg);
-	m_file.read(data, m_length);
+	m_file.read(static_cast<char*>(data), m_length);
 }
 
 size_t FileReader::length() const
