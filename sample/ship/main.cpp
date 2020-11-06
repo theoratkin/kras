@@ -87,7 +87,7 @@ private:
 		p_cube = new kr::node::Mesh("cube", p_renderer, p_loader, mesh);
 		p_cube->set_position(glm::vec3(10, -1, 0));
 		p_cube->rotate(glm::vec3(0, 0, 0));
-		p_cube->uniform("texsampler", p_loader->image("./sample/ship/box.png"));
+		p_cube->uniform("texsampler", p_loader->image("box.png"));
 	}
 
 	void init_pipelines()

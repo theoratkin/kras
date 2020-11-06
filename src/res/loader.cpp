@@ -1,7 +1,10 @@
 #include <iostream>
 #include <fstream>
 #include <stdexcept>
-#include <SDL2/SDL_image.h>
+
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_NO_STDIO
+#include <stb/stb_image.h>
 
 #include "loader.hpp"
 #include "core/filesys.hpp"
@@ -33,26 +36,37 @@ Loader::~Loader()
 
 gfx::Image* Loader::image(const std::string& path)
 {
-	// Loading image.
-	SDL_Surface* surface = IMG_Load(path.c_str());
-	if (!surface) {
-		throw std::runtime_error(
-			std::string("Couldn't load the texture: ") + IMG_GetError());
-	}
+	p_reader->open(path);
+	std::vector<stbi_uc> data(p_reader->length());
+	p_reader->read(data.data());
+	p_reader->close();
+
+	int width, height, channels;
+
+	stbi_uc* pixels = stbi_load_from_memory(
+		data.data(),
+		data.size(),
+		&width, &height,
+		&channels,
+		STBI_rgb_alpha
+	);
+
+	if (!pixels)
+		throw std::runtime_error(path + ": failed to load the image");
 
 	gfx::Image::Info info;
 	{
-		info.format     = gfx::format_from_sdl(surface->format->format);
-		info.width      = surface->w;
-		info.height     = surface->h;
-		info.pixels     = surface->pixels;
+		info.format     = gfx::Format::RGBA8UN;
+		info.width      = width;
+		info.height     = height;
+		info.pixels     = pixels;
 		info.mag_filter = kr::gfx::Filter::Nearest;
 		info.min_filter = kr::gfx::Filter::Nearest;
 		info.gen_mipmap = true;
 	}
 	gfx::Image* image = p_device->create_image(info);
 
-	SDL_FreeSurface(surface);
+	stbi_image_free(pixels);
 
 	return image;
 }
