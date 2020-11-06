@@ -12,6 +12,13 @@
 namespace kr {
 namespace res {
 
+struct StreamBuf : public std::basic_streambuf<char, std::char_traits<char>> {
+	StreamBuf(std::vector<char>& vec)
+	{
+		setg(vec.data(), vec.data(), vec.data() + vec.size());
+	}
+};
+
 Model OBJLoader::load(const std::string& path)
 {
 	tinyobj::attrib_t attrib;
@@ -21,17 +28,26 @@ Model OBJLoader::load(const std::string& path)
 
 	std::cout << "Loading model `" << path << "'\n\n";
 
-	Data obj_res = p_loader->load(path);
-	Data mat_res;
-	Data::StreamBuf obj_streambuf = obj_res.streambuf();
+	p_reader->open(path);
+	std::vector<char> obj_data(p_reader->length());
+	p_reader->read(obj_data.data());
+	p_reader->close();
+	StreamBuf obj_streambuf = StreamBuf(obj_data);
 	std::istream obj_stream(&obj_streambuf);
 
 	tinyobj::MaterialStreamReader* mat_reader = nullptr;
+
 	std::string mat_path = Filesys::remove_suffix(path) + ".mtl";
-	bool has_material = p_loader->exists(mat_path);
+	bool has_material = p_reader->exists(mat_path);
 	if (has_material) {
-		mat_res = p_loader->load(mat_path);
-		Data::StreamBuf mat_streambuf = mat_res.streambuf();
+		p_reader->open(mat_path);
+	}
+
+	std::vector<char> mat_data(p_reader->length());
+	if (has_material) {
+		p_reader->read(mat_data.data());
+		p_reader->close();
+		StreamBuf mat_streambuf = StreamBuf(mat_data);
 		std::istream mat_stream(&mat_streambuf);
 		mat_reader = new tinyobj::MaterialStreamReader(mat_stream);
 	}

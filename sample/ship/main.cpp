@@ -139,7 +139,7 @@ private:
 
 		p_reader = new kr::res::ProjectFileReader("./sample/ship");
 
-		p_loader = new kr::res::Loader("./sample/ship");
+		p_loader = new kr::res::Loader(p_reader);
 
 		p_event = new kr::event::EventCollector();
 

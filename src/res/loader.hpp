@@ -10,6 +10,8 @@
 
 #include "gfx/format.hpp"
 
+#include "reader.hpp"
+
 namespace kr {
 namespace res {
 
@@ -21,27 +23,6 @@ public:
 	std::string path;
 	virtual ~Resource() {}
 };
-
-struct Data {
-	struct StreamBuf : public std::basic_streambuf<char, std::char_traits<char>> {
-		StreamBuf(std::vector<char>& vec)
-		{
-			setg(vec.data(), vec.data(), vec.data() + vec.size());
-		}
-	};
-
-	Data() {}
-	Data(size_t size) : m_data(size) {}
-
-	std::vector<char>& data() { return m_data; }
-	const uint64_t size() { return m_data.size(); }
-	StreamBuf streambuf() { return StreamBuf(m_data); }
-
-private:
-	friend Loader;
-	std::vector<char> m_data;
-};
-
 
 struct Image : public Resource {
 	SDL_Surface* surface;
@@ -76,20 +57,15 @@ struct Model : public Resource {
 
 class Loader {
 public:
-	Loader(const char* proj_path);
+	Loader(Reader* reader);
 	~Loader();
 
 	Image load_image(const std::string& path);
 	Model load_model(const std::string& path);
 
-	bool exists(std::string path);
-
-	Data load(std::string path);
-
 private:
-	std::string resolve(std::string path);
 
-	std::string m_project_path;
+	Reader* p_reader;
 	OBJLoader* p_obj_loader;
 };
 
