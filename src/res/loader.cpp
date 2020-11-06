@@ -10,11 +10,6 @@
 namespace kr {
 namespace res {
 
-Image::~Image()
-{
-	SDL_FreeSurface(surface);
-}
-
 bool Model::Vertex::operator==(const Vertex& other) const
 {
 	return
@@ -25,8 +20,8 @@ bool Model::Vertex::operator==(const Vertex& other) const
 		material == other.material;
 }
 
-Loader::Loader(Reader* reader)
-	: p_reader(reader)
+Loader::Loader(Reader* reader, gfx::Device* device)
+	: p_reader(reader), p_device(device)
 {
 	p_obj_loader = new OBJLoader(reader);
 }
@@ -36,23 +31,30 @@ Loader::~Loader()
 	delete p_obj_loader;
 }
 
-Image Loader::image(const std::string& path)
+gfx::Image* Loader::image(const std::string& path)
 {
-	Image res;
 	// Loading image.
-	res.surface = IMG_Load(path.c_str());
-	if (!res.surface) {
+	SDL_Surface* surface = IMG_Load(path.c_str());
+	if (!surface) {
 		throw std::runtime_error(
 			std::string("Couldn't load the texture: ") + IMG_GetError());
 	}
 
-	res.width  = res.surface->w;
-	res.height = res.surface->h;
-	res.pixels = res.surface->pixels;
-	res.format = gfx::format_from_sdl(res.surface->format->format);
-	res.size   = res.surface->pitch * res.height;
+	gfx::Image::Info info;
+	{
+		info.format     = gfx::format_from_sdl(surface->format->format);
+		info.width      = surface->w;
+		info.height     = surface->h;
+		info.pixels     = surface->pixels;
+		info.mag_filter = kr::gfx::Filter::Nearest;
+		info.min_filter = kr::gfx::Filter::Nearest;
+		info.gen_mipmap = true;
+	}
+	gfx::Image* image = p_device->create_image(info);
 
-	return res;
+	SDL_FreeSurface(surface);
+
+	return image;
 }
 
 Model Loader::model(const std::string& path)

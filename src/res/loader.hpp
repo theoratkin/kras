@@ -9,6 +9,7 @@
 #include <glm/gtx/hash.hpp>
 
 #include "gfx/format.hpp"
+#include "gfx/device.hpp"
 
 #include "reader.hpp"
 
@@ -22,16 +23,6 @@ class Resource {
 public:
 	std::string path;
 	virtual ~Resource() {}
-};
-
-struct Image : public Resource {
-	SDL_Surface* surface;
-	uint32_t width, height;
-	void* pixels;
-	gfx::Format format;
-	unsigned size;
-
-	~Image();
 };
 
 struct Model : public Resource {
@@ -57,15 +48,16 @@ struct Model : public Resource {
 
 class Loader {
 public:
-	Loader(Reader* reader);
+	Loader(Reader* reader, gfx::Device* device);
 	~Loader();
 
-	Image image(const std::string& path);
+	gfx::Image* image(const std::string& path);
 	Model model(const std::string& path);
 
 private:
 
 	Reader* p_reader;
+	gfx::Device* p_device;
 	OBJLoader* p_obj_loader;
 };
 
