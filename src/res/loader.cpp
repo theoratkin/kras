@@ -36,7 +36,7 @@ Loader::~Loader()
 	delete p_obj_loader;
 }
 
-Image Loader::load_image(const std::string& path)
+Image Loader::image(const std::string& path)
 {
 	Image res;
 	// Loading image.
@@ -55,7 +55,7 @@ Image Loader::load_image(const std::string& path)
 	return res;
 }
 
-Model Loader::load_model(const std::string& path)
+Model Loader::model(const std::string& path)
 {
 	return p_obj_loader->load(path);
 }

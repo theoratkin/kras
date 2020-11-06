@@ -58,7 +58,7 @@ public:
 private:
 	void init_ship()
 	{
-		m_ship_model = p_loader->load_model("ship.obj");
+		m_ship_model = p_loader->model("ship.obj");
 
 		std::vector<glm::vec4> colors;
 		for (const auto& material : m_ship_model.materials)
@@ -77,9 +77,9 @@ private:
 
 	void init_cube()
 	{
-		m_cube_model = p_loader->load_model("cube.obj");
+		m_cube_model = p_loader->model("cube.obj");
 
-		kr::res::Image res = p_loader->load_image("./sample/ship/box.png");
+		kr::res::Image res = p_loader->image("./sample/ship/box.png");
 		kr::gfx::Image::Info image;
 		{
 			image.format     = res.format;

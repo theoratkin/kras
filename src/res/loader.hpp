@@ -60,8 +60,8 @@ public:
 	Loader(Reader* reader);
 	~Loader();
 
-	Image load_image(const std::string& path);
-	Model load_model(const std::string& path);
+	Image image(const std::string& path);
+	Model model(const std::string& path);
 
 private:
 
