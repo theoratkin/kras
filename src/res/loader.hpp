@@ -53,6 +53,7 @@ public:
 
 	gfx::Image* image(const std::string& path);
 	Model model(const std::string& path);
+	gfx::Pipeline* pipeline(const std::string& path);
 
 private:
 

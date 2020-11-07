@@ -6,6 +6,8 @@
 #define STBI_NO_STDIO
 #include <stb/stb_image.h>
 
+#include <lua.hpp>
+
 #include "loader.hpp"
 #include "core/filesys.hpp"
 #include "private/wavefront/obj_loader.hpp"
@@ -74,6 +76,55 @@ gfx::Image* Loader::image(const std::string& path)
 Model Loader::model(const std::string& path)
 {
 	return p_obj_loader->load(path);
+}
+
+gfx::Pipeline* Loader::pipeline(const std::string& path)
+{
+	p_reader->open(path);
+	std::vector<char> data(p_reader->length());
+	p_reader->read(data.data());
+	p_reader->close();
+
+	lua_State* L = luaL_newstate();
+	if (!L) {
+		throw std::runtime_error("Couldn't create Lua state");
+	}
+
+	int error = luaL_loadbuffer(L, data.data(), data.size(), path.c_str()) || lua_pcall(L, 0, 0, 0);
+	if (error) {
+		auto except = std::runtime_error(lua_tostring(L, -1));
+		lua_pop(L, 1); // Pop error message from the stack
+		throw except;
+	}
+
+	gfx::Pipeline::Info info;
+
+	lua_getglobal(L, "name");
+	info.name = lua_tostring(L, -1);
+	if (!info.name)
+		throw std::runtime_error(path + ": pipeline name should be a string");
+
+	lua_getglobal(L, "vs");
+	std::string vspath = path + "@vs";
+	info.vs.path = vspath.c_str();
+	info.vs.source = lua_tostring(L, -1);
+	if (!info.vs.source)
+		throw std::runtime_error(path + ": vertex source should be a string");
+
+	lua_getglobal(L, "fs");
+	std::string fspath = path + "@fs";
+	info.fs.path = fspath.c_str();
+	info.fs.source = lua_tostring(L, -1);
+	if (!info.fs.source)
+		throw std::runtime_error(path + ": fragment source should be a string");
+
+	info.reader = p_reader;
+
+	gfx::Pipeline* pipeline = p_device->create_pipeline(info);
+
+	lua_close(L);
+
+	return pipeline;
 }
 
 }}

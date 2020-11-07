@@ -22,8 +22,6 @@ public:
 	{
 		init_context();
 
-		init_pipelines();
-
 		init_ship();
 
 		init_cube();
@@ -67,7 +65,7 @@ private:
 		kr::node::Mesh::Info mesh;
 		{
 			mesh.model = m_ship_model;
-			mesh.pipeline = p_ship_pipeline;
+			mesh.pipeline = p_loader->pipeline("ship.pipeline");
 		}
 		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader, mesh);
 		p_ship->set_position(glm::vec3(0, -1, 0));
@@ -82,32 +80,12 @@ private:
 		kr::node::Mesh::Info mesh;
 		{
 			mesh.model = m_cube_model;
-			mesh.pipeline = p_cube_pipeline;
+			mesh.pipeline = p_loader->pipeline("cube.pipeline");
 		}
 		p_cube = new kr::node::Mesh("cube", p_renderer, p_loader, mesh);
 		p_cube->set_position(glm::vec3(10, -1, 0));
 		p_cube->rotate(glm::vec3(0, 0, 0));
 		p_cube->uniform("texsampler", p_loader->image("box.png"));
-	}
-
-	void init_pipelines()
-	{
-		kr::gfx::Pipeline::Info info;
-		{
-			info.name = "Ship";
-			info.vs.path = "ship.vert";
-			info.fs.path = "ship.frag";
-			info.reader = p_reader;
-		}
-		p_ship_pipeline = p_device->create_pipeline(info);
-
-		{
-			info.name = "Cube";
-			info.vs.path = "cube.vert";
-			info.fs.path = "cube.frag";
-			info.reader = p_reader;
-		}
-		p_cube_pipeline = p_device->create_pipeline(info);
 	}
 
 	void init_context()
@@ -135,8 +113,6 @@ private:
 
 private:
 	kr::gfx::Device* p_device;
-	kr::gfx::Pipeline* p_ship_pipeline;
-	kr::gfx::Pipeline* p_cube_pipeline;
 	kr::res::Model m_cube_model;
 	kr::res::Model m_ship_model;
 	kr::event::EventCollector* p_event;
