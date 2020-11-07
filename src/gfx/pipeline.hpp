@@ -10,7 +10,7 @@ namespace gfx {
 enum class IndexType { UInt16, UInt32 };
 
 struct Shader {
-	const char* source = nullptr;
+	const char* path = nullptr;
 };
 
 class Pipeline {

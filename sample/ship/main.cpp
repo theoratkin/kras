@@ -95,16 +95,16 @@ private:
 		kr::gfx::Pipeline::Info info;
 		{
 			info.name = "Ship";
-			info.vs.source = "ship.vert";
-			info.fs.source = "ship.frag";
+			info.vs.path = "ship.vert";
+			info.fs.path = "ship.frag";
 			info.reader = p_reader;
 		}
 		p_ship_pipeline = p_device->create_pipeline(info);
 
 		{
 			info.name = "Cube";
-			info.vs.source = "cube.vert";
-			info.fs.source = "cube.frag";
+			info.vs.path = "cube.vert";
+			info.fs.path = "cube.frag";
 			info.reader = p_reader;
 		}
 		p_cube_pipeline = p_device->create_pipeline(info);

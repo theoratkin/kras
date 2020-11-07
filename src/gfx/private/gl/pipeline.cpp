@@ -22,8 +22,8 @@ Pipeline::Pipeline(const Info& info, Device* device)
 {
 	glGenVertexArrays(1, &m_vertex_array);
 
-	CCResult vsres = cross_compile(Stage::Vertex, info.vs.source);
-	CCResult fsres = cross_compile(Stage::Fragment, info.fs.source);
+	CCResult vsres = cross_compile(Stage::Vertex, info.vs.path);
+	CCResult fsres = cross_compile(Stage::Fragment, info.fs.path);
 
 	load_cc_res(vsres);
 	load_cc_res(fsres);
