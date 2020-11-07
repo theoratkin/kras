@@ -9,8 +9,14 @@ namespace gfx {
 
 enum class IndexType { UInt16, UInt32 };
 
+enum class Stage {
+	Vertex,
+	Fragment
+};
+
 struct Shader {
 	const char* path = nullptr;
+	const char* source = nullptr;
 };
 
 class Pipeline {

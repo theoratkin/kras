@@ -17,11 +17,6 @@ namespace gl {
 
 class Device;
 
-enum class Stage {
-	Vertex,
-	Fragment
-};
-
 class Pipeline : public gfx::Pipeline {
 private:
 	struct CCResult {
@@ -46,7 +41,7 @@ public:
 	void draw(size_t vertices_count);
 
 private:
-	CCResult cross_compile(Stage stage, const char* path);
+	CCResult cross_compile(Stage stage, Shader shader);
 	void load_cc_res(const CCResult& shader);
 	void load_stage(const char* data, GLint size, Stage stage);
 	void link_shader(const std::vector<scc::Resource>& input);

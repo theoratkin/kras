@@ -25,6 +25,12 @@ bool CompilerSPIRV::glslang_initialized = false;
 CompilerSPIRV::CompilerSPIRV(res::Reader* reader)
 	: p_reader(reader)
 {
+	// Initialize glslang.
+	if (!glslang_initialized)
+	{
+		glslang::InitializeProcess();
+		glslang_initialized = true;
+	}
 }
 
 static std::string dirname(const std::string& str)
@@ -41,13 +47,6 @@ static std::string suffix(const std::string& name)
 
 std::vector<uint32_t> CompilerSPIRV::compile(const std::string& path)
 {
-	// Initialize glslang.
-	if (!glslang_initialized)
-	{
-		glslang::InitializeProcess();
-		glslang_initialized = true;
-	}
-
 	// Getting source.
 	p_reader->open(path.c_str());
 	char* source = new char[p_reader->length() + 1];
@@ -55,9 +54,27 @@ std::vector<uint32_t> CompilerSPIRV::compile(const std::string& path)
 	source[p_reader->length()] = '\0';
 	p_reader->close();
 
-	EShLanguage shader_type = get_stage(suffix(path));
+	gfx::Stage stage;
+	if (suffix(path) == "vert")
+		stage = gfx::Stage::Vertex;
+	if (suffix(path) == "frag")
+		stage = gfx::Stage::Fragment;
+
+	auto result = compile(source, stage, path);
+
+	delete [] source;
+
+	return result;
+}
+
+
+std::vector<uint32_t> CompilerSPIRV::compile(const char* source, gfx::Stage stage, const std::string& path)
+{
+	EShLanguage shader_type = get_stage(stage);
 	glslang::TShader shader(shader_type);
-	shader.setStrings(&source, 1);
+	std::string src = std::string("#version 450\n") + source; 
+	const char* csrc = src.c_str();
+	shader.setStrings(&csrc, 1);
 
 	// Set up Vulkan/Spir-V environment.
 	int client_input_semantics_version = 100; // maps to, say, #define VULKAN 100
@@ -138,7 +155,6 @@ std::vector<uint32_t> CompilerSPIRV::compile(const std::string& path)
 
 	//glslang::FinalizeProcess();
 
-	delete [] source;
 	return spirv;
 }
 
@@ -157,6 +173,17 @@ EShLanguage CompilerSPIRV::get_stage(const std::string& stage) const
 	else if (stage == "comp")
 		return EShLangCompute;
 
+	return EShLangCount;
+}
+
+EShLanguage CompilerSPIRV::get_stage(gfx::Stage stage) const
+{
+	switch (stage) {
+		case gfx::Stage::Vertex:
+			return EShLangVertex;
+		case gfx::Stage::Fragment:
+			return EShLangFragment;
+	}
 	return EShLangCount;
 }
 

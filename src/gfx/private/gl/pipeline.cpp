@@ -22,8 +22,8 @@ Pipeline::Pipeline(const Info& info, Device* device)
 {
 	glGenVertexArrays(1, &m_vertex_array);
 
-	CCResult vsres = cross_compile(Stage::Vertex, info.vs.path);
-	CCResult fsres = cross_compile(Stage::Fragment, info.fs.path);
+	CCResult vsres = cross_compile(Stage::Vertex, info.vs);
+	CCResult fsres = cross_compile(Stage::Fragment, info.fs);
 
 	load_cc_res(vsres);
 	load_cc_res(fsres);
@@ -177,15 +177,21 @@ void Pipeline::draw(size_t vertices_count)
 }
 
 
-Pipeline::CCResult Pipeline::cross_compile(Stage stage, const char* path)
+Pipeline::CCResult Pipeline::cross_compile(Stage stage, Shader shader)
 {
 	CCResult res;
 
 	// Compiling original GLSL to SPIR-V.
 	CompilerSPIRV spirv(p_reader);
 
-	std::cout << "Compiling " << path << " to SPIR-V" << std::endl;
-	auto spirv_binary = spirv.compile(path);
+	std::vector<uint32_t> spirv_binary;
+	if (shader.source != nullptr) {
+		spirv_binary = spirv.compile(shader.source, stage, shader.path);
+	}
+	else if (shader.path != nullptr) {
+		std::cout << "Compiling " << shader.path << " to SPIR-V" << std::endl;
+		spirv_binary = spirv.compile(shader.path);
+	}
 
 	// Compiling resulting SPIR-V to selected GLSL version.
 	CompilerGLSL glsl(std::move(spirv_binary));
@@ -195,7 +201,7 @@ Pipeline::CCResult Pipeline::cross_compile(Stage stage, const char* path)
 		options.es = false;
 	}
 	res.reflection = glsl.reflect();
-	std::cout << "Cross-compiling " << path << " to GLSL" << std::endl;
+	//std::cout << "Cross-compiling " << path << " to GLSL" << std::endl;
 	res.source = glsl.compile(options);
 	res.stage = stage;
 
