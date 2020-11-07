@@ -22,9 +22,26 @@ public:
 	{
 		init_context();
 
-		init_ship();
+		auto ship_model = p_loader->model("ship.obj");
 
-		init_cube();
+		std::vector<glm::vec4> colors;
+		for (const auto& material : ship_model.materials)
+			colors.push_back(glm::make_vec4(material.diffuse));
+
+		kr::node::Mesh::Info mesh;
+		mesh.model = ship_model;
+		mesh.pipeline = p_loader->pipeline("ship.pipeline");
+		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader, mesh);
+		p_ship->set_position(glm::vec3(0, -1, 0));
+		p_ship->rotate(glm::vec3(0, 180, 0));
+		p_ship->uniform("Colors", colors.data());
+
+		mesh.model = p_loader->model("cube.obj");
+		mesh.pipeline = p_loader->pipeline("cube.pipeline");
+		p_cube = new kr::node::Mesh("cube", p_renderer, p_loader, mesh);
+		p_cube->set_position(glm::vec3(10, -1, 0));
+		p_cube->rotate(glm::vec3(0, 0, 0));
+		p_cube->uniform("texsampler", p_loader->image("box.png"));
 
 		p_camera = new kr::node::Camera("camera");
 		p_camera->set_aspect(1.6f);
@@ -54,40 +71,6 @@ public:
 	}
 
 private:
-	void init_ship()
-	{
-		m_ship_model = p_loader->model("ship.obj");
-
-		std::vector<glm::vec4> colors;
-		for (const auto& material : m_ship_model.materials)
-			colors.push_back(glm::make_vec4(material.diffuse));
-
-		kr::node::Mesh::Info mesh;
-		{
-			mesh.model = m_ship_model;
-			mesh.pipeline = p_loader->pipeline("ship.pipeline");
-		}
-		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader, mesh);
-		p_ship->set_position(glm::vec3(0, -1, 0));
-		p_ship->rotate(glm::vec3(0, 180, 0));
-		p_ship->uniform("Colors", colors.data());
-	}
-
-	void init_cube()
-	{
-		m_cube_model = p_loader->model("cube.obj");
-
-		kr::node::Mesh::Info mesh;
-		{
-			mesh.model = m_cube_model;
-			mesh.pipeline = p_loader->pipeline("cube.pipeline");
-		}
-		p_cube = new kr::node::Mesh("cube", p_renderer, p_loader, mesh);
-		p_cube->set_position(glm::vec3(10, -1, 0));
-		p_cube->rotate(glm::vec3(0, 0, 0));
-		p_cube->uniform("texsampler", p_loader->image("box.png"));
-	}
-
 	void init_context()
 	{
 		kr::gfx::Device::Info device;
@@ -113,8 +96,6 @@ private:
 
 private:
 	kr::gfx::Device* p_device;
-	kr::res::Model m_cube_model;
-	kr::res::Model m_ship_model;
 	kr::event::EventCollector* p_event;
 	kr::res::ProjectFileReader* p_reader;
 	kr::res::Loader* p_loader;
