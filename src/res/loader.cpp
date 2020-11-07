@@ -38,6 +38,9 @@ Loader::~Loader()
 
 gfx::Image* Loader::image(const std::string& path)
 {
+	if (m_images.count(path))
+		return m_images[path];
+
 	p_reader->open(path);
 	std::vector<stbi_uc> data(p_reader->length());
 	p_reader->read(data.data());
@@ -70,6 +73,8 @@ gfx::Image* Loader::image(const std::string& path)
 
 	stbi_image_free(pixels);
 
+	m_images[path] = image;
+
 	return image;
 }
 
@@ -80,6 +85,9 @@ Model Loader::model(const std::string& path)
 
 gfx::Pipeline* Loader::pipeline(const std::string& path)
 {
+	if (m_pipelines.count(path))
+		return m_pipelines[path];
+
 	p_reader->open(path);
 	std::vector<char> data(p_reader->length());
 	p_reader->read(data.data());
@@ -123,6 +131,8 @@ gfx::Pipeline* Loader::pipeline(const std::string& path)
 	gfx::Pipeline* pipeline = p_device->create_pipeline(info);
 
 	lua_close(L);
+
+	m_pipelines[path] = pipeline;
 
 	return pipeline;
 }

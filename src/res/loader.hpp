@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <unordered_map>
 #include <SDL2/SDL.h>
 
 #define GLM_ENABLE_EXPERIMENTAL
@@ -56,10 +57,12 @@ public:
 	gfx::Pipeline* pipeline(const std::string& path);
 
 private:
-
 	Reader* p_reader;
 	gfx::Device* p_device;
 	OBJLoader* p_obj_loader;
+
+	std::unordered_map<std::string, gfx::Image*> m_images;
+	std::unordered_map<std::string, gfx::Pipeline*> m_pipelines;
 };
 
 }}
