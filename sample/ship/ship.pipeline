@@ -3,9 +3,9 @@ name = "Ship"
 vs = [[
 layout(location = POSITION) in vec3 position;
 layout(location = NORMAL) in vec3 normal;
-layout(location = MATERIAL) in float material;
+layout(location = COLOR) in vec3 color;
 
-layout(location = 0) flat out float material_fs;
+layout(location = 0) out vec3 color_fs;
 
 layout(binding = 0) uniform Transform {
 	mat4 mvp;
@@ -20,22 +20,18 @@ layout(binding = 1) uniform Camera {
 void main()
 {
 	gl_Position = transform.mvp * vec4(position, 1.0);
-	material_fs = material;
+	color_fs = color;
 }
 ]]
 
 fs = [[
-layout(location = 0) flat in float material_fs;
+layout(location = 0) in vec3 color_fs;
 
 layout(location = 0) out vec4 FragColor;
 
-layout(binding = 2) uniform Colors {
-	vec4 colors[6];
-} colors;
-
 void main()
 {
-	FragColor = colors.colors[uint(material_fs)];
+	FragColor = vec4(color_fs, 1.0);
 }
 ]]
 

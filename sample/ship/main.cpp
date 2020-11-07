@@ -22,19 +22,12 @@ public:
 	{
 		init_context();
 
-		auto ship_model = p_loader->model("ship.obj");
-
-		std::vector<glm::vec4> colors;
-		for (const auto& material : ship_model.materials)
-			colors.push_back(glm::make_vec4(material.diffuse));
-
 		kr::node::Mesh::Info mesh;
-		mesh.model = ship_model;
+		mesh.model = p_loader->model("ship.obj");
 		mesh.pipeline = p_loader->pipeline("ship.pipeline");
 		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader, mesh);
 		p_ship->set_position(glm::vec3(0, -1, 0));
 		p_ship->rotate(glm::vec3(0, 180, 0));
-		p_ship->uniform("Colors", colors.data());
 
 		mesh.model = p_loader->model("cube.obj");
 		mesh.pipeline = p_loader->pipeline("cube.pipeline");

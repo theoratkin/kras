@@ -84,6 +84,11 @@ Model OBJLoader::load(const std::string& path)
 
 				// Per-face material. But it needs to be stored per-vertex.
 				vertex.material = material_id;
+				vertex.color = {
+					materials[material_id].diffuse[0],
+					materials[material_id].diffuse[1],
+					materials[material_id].diffuse[2]
+				};
 
 				// Add this vertex only if it's unique.
 				if (unique_vertices.count(vertex) == 0) {
