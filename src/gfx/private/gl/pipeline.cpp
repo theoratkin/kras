@@ -51,6 +51,30 @@ Pipeline::Pipeline(const Info& info, Device* device)
 
 	m_vs_reflection = vsres.reflection;
 	m_fs_reflection = fsres.reflection;
+
+	switch (info.cull_mode) {
+		case CullMode::None:
+			m_cull_mode = 0;
+			break;
+		case CullMode::Front:
+			m_cull_mode = GL_FRONT;
+			break;
+		case CullMode::Back:
+			m_cull_mode = GL_BACK;
+			break;
+		case CullMode::FrontAndBack:
+			m_cull_mode = GL_FRONT_AND_BACK;
+			break;
+	};
+
+	switch (info.front_face) {
+		case FrontFace::CW:
+			m_front_face = GL_CW;
+			break;
+		case FrontFace::CCW:
+			m_front_face = GL_CCW;
+			break;
+	}
 }
 
 Pipeline::~Pipeline()
@@ -93,6 +117,11 @@ int Pipeline::get_uniform_location(const std::string& name)
 void Pipeline::bind()
 {
 	glBindVertexArray(m_vertex_array);
+	if (m_cull_mode) {
+		glEnable(GL_CULL_FACE);
+		glCullFace(m_cull_mode);
+		glFrontFace(m_front_face);
+	}
 }
 
 void Pipeline::bind_index_buffer(gfx::Buffer* buffer, IndexType type)

@@ -9,6 +9,10 @@ namespace gfx {
 
 enum class IndexType { UInt16, UInt32 };
 
+enum class CullMode { None, Front, Back, FrontAndBack };
+
+enum class FrontFace { CW, CCW };
+
 enum class Stage {
 	Vertex,
 	Fragment
@@ -26,6 +30,8 @@ public:
 		Shader vs;
 		Shader fs;
 		VertexInput input;
+		CullMode cull_mode = CullMode::Back;
+		FrontFace front_face = FrontFace::CCW;
 		res::Reader* reader;
 	};
 

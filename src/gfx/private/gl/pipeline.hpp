@@ -61,6 +61,9 @@ private:
 	// Shaders.
 	std::vector<GLuint> m_stages_id;
 	GLuint m_program_id = -1;
+
+	GLenum m_cull_mode;
+	GLenum m_front_face;
 };
 
 }}}

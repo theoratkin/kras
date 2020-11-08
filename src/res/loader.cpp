@@ -10,6 +10,7 @@
 
 #include "loader.hpp"
 #include "core/filesys.hpp"
+#include "core/str.hpp"
 #include "private/wavefront/obj_loader.hpp"
 
 namespace kr {
@@ -125,6 +126,36 @@ gfx::Pipeline* Loader::pipeline(const std::string& path)
 	info.fs.source = lua_tostring(L, -1);
 	if (!info.fs.source)
 		throw std::runtime_error(path + ": fragment source should be a string");
+
+	lua_getglobal(L, "cull_mode");
+	const char* c_cull_mode = lua_tostring(L, -1);
+	if (c_cull_mode) {
+		std::string cull_mode = c_cull_mode;
+		cull_mode = Str::lower(cull_mode);
+		if (cull_mode == "none")
+			info.cull_mode = gfx::CullMode::None;
+		else if (cull_mode == "front")
+			info.cull_mode = gfx::CullMode::Front;
+		else if (cull_mode == "back")
+			info.cull_mode = gfx::CullMode::Back;
+		else if (cull_mode == "front_and_back" || cull_mode == "frontandback" || cull_mode == "front and back")
+			info.cull_mode = gfx::CullMode::FrontAndBack;
+		else
+			throw std::runtime_error(path + ": unknown cull mode specified; expected one of the following: none, front, back, front_and_back");
+	}
+
+	lua_getglobal(L, "front_face");
+	const char* c_front_face = lua_tostring(L, -1);
+	if (c_front_face) {
+		std::string front_face = c_front_face;
+		front_face = Str::lower(front_face);
+		if (front_face == "cw")
+			info.front_face = gfx::FrontFace::CW;
+		else if (front_face == "ccw")
+			info.front_face = gfx::FrontFace::CCW;
+		else
+			throw std::runtime_error(path + ": unknown front face specified; expected one of the following: cw, ccw");
+	}
 
 	info.reader = p_reader;
 

@@ -35,4 +35,8 @@ void main()
 }
 ]]
 
+cull_mode = "Back"
+
+front_face = "CCW"
+
 -- vim: ft=lua
