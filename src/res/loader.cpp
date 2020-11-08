@@ -60,15 +60,49 @@ gfx::Image* Loader::image(const std::string& path)
 	if (!pixels)
 		throw std::runtime_error(path + ": failed to load the image");
 
+	auto mag_filter = kr::gfx::Filter::Linear;
+	auto min_filter = kr::gfx::Filter::Linear;
+	bool gen_mipmap = true;
+
+	if (p_reader->exists(path + ".import")) {
+		lua_State* L = lua_open(path + ".import");
+
+		auto resolve_filter = [path](const char* str) -> kr::gfx::Filter {
+			std::string filter = Str::lower(str);
+			if (filter == "linear")
+				return kr::gfx::Filter::Linear;
+			if (filter == "nearest")
+				return kr::gfx::Filter::Nearest;
+			else
+				throw std::runtime_error(path + ": unknown filter type; expected one of the following: linear, nearest");
+		};
+
+		lua_getglobal(L, "mag_filter");
+		const char* c_mag_filter = lua_tostring(L, -1);
+		if (c_mag_filter)
+			mag_filter = resolve_filter(c_mag_filter);
+
+
+		lua_getglobal(L, "min_filter");
+		const char* c_min_filter = lua_tostring(L, -1);
+		if (c_min_filter)
+			min_filter = resolve_filter(c_min_filter);
+
+		lua_getglobal(L, "mipmap");
+		gen_mipmap = lua_toboolean(L, -1);
+
+		lua_close(L);
+	}
+
 	gfx::Image::Info info;
 	{
 		info.format     = gfx::Format::RGBA8UN;
 		info.width      = width;
 		info.height     = height;
 		info.pixels     = pixels;
-		info.mag_filter = kr::gfx::Filter::Nearest;
-		info.min_filter = kr::gfx::Filter::Nearest;
-		info.gen_mipmap = true;
+		info.mag_filter = mag_filter;
+		info.min_filter = min_filter;
+		info.gen_mipmap = gen_mipmap;
 	}
 	gfx::Image* image = p_device->create_image(info);
 
@@ -89,22 +123,7 @@ gfx::Pipeline* Loader::pipeline(const std::string& path)
 	if (m_pipelines.count(path))
 		return m_pipelines[path];
 
-	p_reader->open(path);
-	std::vector<char> data(p_reader->length());
-	p_reader->read(data.data());
-	p_reader->close();
-
-	lua_State* L = luaL_newstate();
-	if (!L) {
-		throw std::runtime_error("Couldn't create Lua state");
-	}
-
-	int error = luaL_loadbuffer(L, data.data(), data.size(), path.c_str()) || lua_pcall(L, 0, 0, 0);
-	if (error) {
-		auto except = std::runtime_error(lua_tostring(L, -1));
-		lua_pop(L, 1); // Pop error message from the stack
-		throw except;
-	}
+	lua_State* L = lua_open(path);
 
 	gfx::Pipeline::Info info;
 
@@ -166,6 +185,28 @@ gfx::Pipeline* Loader::pipeline(const std::string& path)
 	m_pipelines[path] = pipeline;
 
 	return pipeline;
+}
+
+lua_State* Loader::lua_open(const std::string& path)
+{
+	p_reader->open(path);
+	std::vector<char> data(p_reader->length());
+	p_reader->read(data.data());
+	p_reader->close();
+
+	lua_State* L = luaL_newstate();
+	if (!L) {
+		throw std::runtime_error("Couldn't create Lua state");
+	}
+
+	int error = luaL_loadbuffer(L, data.data(), data.size(), path.c_str()) || lua_pcall(L, 0, 0, 0);
+	if (error) {
+		auto except = std::runtime_error(lua_tostring(L, -1));
+		lua_pop(L, 1); // Pop error message from the stack
+		throw except;
+	}
+
+	return L;
 }
 
 }}

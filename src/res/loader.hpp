@@ -14,6 +14,8 @@
 
 #include "reader.hpp"
 
+struct lua_State;
+
 namespace kr {
 namespace res {
 
@@ -57,6 +59,8 @@ public:
 	gfx::Pipeline* pipeline(const std::string& path);
 
 private:
+	lua_State* lua_open(const std::string& path);
+
 	Reader* p_reader;
 	gfx::Device* p_device;
 	OBJLoader* p_obj_loader;
