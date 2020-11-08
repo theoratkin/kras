@@ -133,14 +133,14 @@ gfx::Pipeline* Loader::pipeline(const std::string& path)
 		throw std::runtime_error(path + ": pipeline name should be a string");
 
 	lua_getglobal(L, "vs");
-	std::string vspath = path + "@vs";
+	std::string vspath = path + "/vs";
 	info.vs.path = vspath.c_str();
 	info.vs.source = lua_tostring(L, -1);
 	if (!info.vs.source)
 		throw std::runtime_error(path + ": vertex source should be a string");
 
 	lua_getglobal(L, "fs");
-	std::string fspath = path + "@fs";
+	std::string fspath = path + "/fs";
 	info.fs.path = fspath.c_str();
 	info.fs.source = lua_tostring(L, -1);
 	if (!info.fs.source)
