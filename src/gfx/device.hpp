@@ -36,6 +36,7 @@ public:
 	struct Info {
 		Driver driver;
 		WindowInfo window;
+		int msaa = 0;
 	};
 
 	virtual ~Device() {}

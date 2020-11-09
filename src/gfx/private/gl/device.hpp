@@ -22,12 +22,14 @@ public:
 	virtual void render() override;
 
 private:
+	void set_attributes();
 	void create_window(const WindowInfo& info);
 	void create_context();
 
 private:
 	SDL_Window* p_window;
 	SDL_GLContext m_context;
+	int m_msaa;
 
 	std::vector<gfx::Input*> m_inputs;
 };

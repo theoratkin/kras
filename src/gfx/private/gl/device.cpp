@@ -11,10 +11,13 @@ namespace gfx {
 namespace gl {
 
 Device::Device(const Info& info)
+	: m_msaa(info.msaa)
 {
 	create_window(info.window);
 	create_context();
 	glEnable(GL_DEPTH_TEST);
+	if (m_msaa > 0)
+		glEnable(GL_MULTISAMPLE);
 }
 
 Device::~Device()
@@ -63,6 +66,17 @@ void Device::render()
 	SDL_GL_SwapWindow(p_window);
 }
 
+void Device::set_attributes()
+{
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
+	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+	if (m_msaa > 0) {
+		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
+		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, m_msaa);
+	}
+}
 
 void Device::create_window(const WindowInfo& info)
 {
@@ -73,6 +87,8 @@ void Device::create_window(const WindowInfo& info)
 			std::string("Failed to initialize SDL: ") + SDL_GetError()
 		);
 	}
+
+	set_attributes();
 
 	// Flags.
 	int flags = SDL_WINDOW_OPENGL;
@@ -102,12 +118,6 @@ void Device::create_window(const WindowInfo& info)
 
 void Device::create_context()
 {
-	SDL_GL_SetAttribute(
-		SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
-	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-
 	m_context = SDL_GL_CreateContext(p_window);
 
 	if (m_context == nullptr) {
