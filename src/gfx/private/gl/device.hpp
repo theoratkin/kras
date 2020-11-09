@@ -21,6 +21,9 @@ public:
 
 	virtual void render() override;
 
+	virtual bool vsync() const override { return m_vsync; }
+	virtual void set_vsync(bool state) override;
+
 private:
 	void set_attributes();
 	void create_window(const WindowInfo& info);
@@ -30,6 +33,7 @@ private:
 	SDL_Window* p_window;
 	SDL_GLContext m_context;
 	int m_msaa;
+	bool m_vsync;
 
 	std::vector<gfx::Input*> m_inputs;
 };

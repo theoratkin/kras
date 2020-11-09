@@ -76,6 +76,7 @@ private:
 			device.window.y = 0;
 			device.window.resizable = true;
 			device.msaa = 8;
+			device.vsync = false;
 		}
 		p_device = kr::gfx::create_device(device);
 

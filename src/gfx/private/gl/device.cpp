@@ -18,6 +18,8 @@ Device::Device(const Info& info)
 	glEnable(GL_DEPTH_TEST);
 	if (m_msaa > 0)
 		glEnable(GL_MULTISAMPLE);
+
+	set_vsync(info.vsync);
 }
 
 Device::~Device()
@@ -64,6 +66,19 @@ void Device::render()
 	}
 
 	SDL_GL_SwapWindow(p_window);
+}
+
+void Device::set_vsync(bool state)
+{
+	if (state) {
+		int success = SDL_GL_SetSwapInterval(-1);
+		if (success == -1)
+			SDL_GL_SetSwapInterval(1);
+	}
+	else {
+		SDL_GL_SetSwapInterval(0);
+	}
+	m_vsync = state;
 }
 
 void Device::set_attributes()

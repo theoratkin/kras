@@ -37,6 +37,7 @@ public:
 		Driver driver;
 		WindowInfo window;
 		int msaa = 0;
+		bool vsync = false;
 	};
 
 	virtual ~Device() {}
@@ -48,6 +49,9 @@ public:
 	virtual void add_input(Input* input) = 0;
 
 	virtual void render() = 0;
+
+	virtual bool vsync() const = 0;
+	virtual void set_vsync(bool state) = 0;
 };
 
 }}
