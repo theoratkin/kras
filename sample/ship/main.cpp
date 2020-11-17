@@ -25,13 +25,13 @@ public:
 		kr::node::Mesh::Info mesh;
 		mesh.model = p_loader->model("ship.obj");
 		mesh.pipeline = p_loader->pipeline("ship.pipeline");
-		p_ship = new kr::node::Mesh("ship", p_renderer, p_loader, mesh);
+		p_ship = new kr::node::Mesh("ship", p_renderer, mesh);
 		p_ship->set_position(glm::vec3(0, -1, 0));
 		p_ship->rotate(glm::vec3(0, 180, 0));
 
 		mesh.model = p_loader->model("cube.obj");
 		mesh.pipeline = p_loader->pipeline("cube.pipeline");
-		p_cube = new kr::node::Mesh("cube", p_renderer, p_loader, mesh);
+		p_cube = new kr::node::Mesh("cube", p_renderer, mesh);
 		p_cube->set_position(glm::vec3(10, -1, 0));
 		p_cube->rotate(glm::vec3(0, 0, 0));
 		p_cube->uniform("texsampler", p_loader->image("box.png"));
@@ -86,7 +86,12 @@ private:
 
 		p_event = new kr::event::EventCollector();
 
-		p_renderer = new kr::renderer::MeshRenderer(p_device);
+		kr::renderer::MeshRenderer::Info renderer;
+		{
+			renderer.device = p_device;
+			renderer.loader = p_loader;
+		}
+		p_renderer = new kr::renderer::MeshRenderer(renderer);
 	}
 
 private:

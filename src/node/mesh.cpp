@@ -4,8 +4,8 @@
 namespace kr {
 namespace node {
 
-Mesh::Mesh(const std::string& name, renderer::MeshRenderer* renderer, res::Loader* loader, const Info& info)
-	: Node(name), p_renderer(renderer), p_loader(loader)
+Mesh::Mesh(const std::string& name, renderer::MeshRenderer* renderer, const Info& info)
+	: Node(name), p_renderer(renderer)
 {
 	p_device = renderer->device();
 	p_input = new gfx::Input();

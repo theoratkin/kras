@@ -17,7 +17,7 @@ public:
 		gfx::Pipeline* pipeline;
 	};
 
-	Mesh(const std::string& name, renderer::MeshRenderer* renderer, res::Loader* loader, const Info& info);
+	Mesh(const std::string& name, renderer::MeshRenderer* renderer, const Info& info);
 	~Mesh();
 
 	virtual void update() override;
@@ -35,7 +35,6 @@ private:
 	gfx::Device* p_device;
 	gfx::Pipeline* p_pipeline;
 	renderer::MeshRenderer* p_renderer;
-	res::Loader* p_loader;
 	res::Model m_model;
 
 	int m_transform_ubo_id = -1;

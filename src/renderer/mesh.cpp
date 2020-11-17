@@ -9,8 +9,8 @@ struct Attribute {
 	size_t offset;
 };
 
-MeshRenderer::MeshRenderer(gfx::Device* device)
-	: p_device(device)
+MeshRenderer::MeshRenderer(const Info& info)
+	: p_device(info.device), p_loader(info.loader)
 {
 }
 
