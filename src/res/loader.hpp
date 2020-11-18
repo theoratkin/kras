@@ -12,7 +12,7 @@
 #include "gfx/format.hpp"
 #include "gfx/device.hpp"
 
-#include "reader.hpp"
+#include "core/reader.hpp"
 
 struct lua_State;
 
@@ -69,7 +69,19 @@ private:
 	std::unordered_map<std::string, gfx::Pipeline*> m_pipelines;
 };
 
-}}
+
+class ProjectFileReader : public FileReader {
+public:
+	ProjectFileReader(const std::string project_path);
+
+	virtual std::string resolve(const std::string& path) const override;
+
+protected:
+	std::string m_project_path;
+};
+
+}} // namespace kr::res
+
 
 template <class T>
 inline void hash_combine(std::size_t& seed, const T& v)

@@ -4,7 +4,6 @@
 #include <fstream>
 
 namespace kr {
-namespace res {
 
 class Reader {
 public:
@@ -34,14 +33,4 @@ protected:
 	size_t m_length = 0;
 };
 
-class ProjectFileReader : public FileReader {
-public:
-	ProjectFileReader(const std::string project_path);
-
-	virtual std::string resolve(const std::string& path) const override;
-
-protected:
-	std::string m_project_path;
-};
-
-}}
+}

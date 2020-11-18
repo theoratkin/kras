@@ -4,7 +4,6 @@
 #include "image.hpp"
 #include "buffer.hpp"
 #include "input.hpp"
-#include "res/reader.hpp"
 
 namespace kr {
 namespace gfx {

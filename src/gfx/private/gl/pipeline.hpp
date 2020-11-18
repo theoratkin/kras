@@ -49,7 +49,7 @@ private:
 
 private:
 	Device* p_device;
-	res::Reader* p_reader;
+	Reader* p_reader;
 
 	unsigned m_vertex_array;
 	GLenum m_index_type;

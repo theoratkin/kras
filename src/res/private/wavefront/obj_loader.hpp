@@ -5,8 +5,8 @@
 
 #include "tinyobjloader/tiny_obj_loader.h"
 
+#include "core/reader.hpp"
 #include "res/loader.hpp"
-#include "res/reader.hpp"
 
 namespace kr {
 namespace res {

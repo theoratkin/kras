@@ -209,4 +209,19 @@ lua_State* Loader::lua_open(const std::string& path)
 	return L;
 }
 
+ProjectFileReader::ProjectFileReader(const std::string project_path)
+	: m_project_path(project_path)
+{
+}
+
+std::string ProjectFileReader::resolve(const std::string& path) const
+{
+	static const std::string prefix = "res://";
+	std::string r = path;
+	if (!path.compare(0, prefix.size(), prefix))
+		r = path.substr(prefix.size());
+
+	return m_project_path + "/" + r;
+}
+
 }}

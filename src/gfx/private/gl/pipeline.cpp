@@ -3,7 +3,6 @@
 
 #include "core/filesys.hpp"
 
-#include "res/reader.hpp"
 #include "scc/compiler_spirv.hpp"
 
 #include "device.hpp"

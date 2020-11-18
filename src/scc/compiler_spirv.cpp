@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include <SPIRV/GlslangToSpv.h>
+#include <glslang/SPIRV/GlslangToSpv.h>
 
 #include "compiler_spirv.hpp"
 
@@ -22,7 +22,7 @@ const char* k_semantic_names[] = {
 
 bool CompilerSPIRV::glslang_initialized = false;
 
-CompilerSPIRV::CompilerSPIRV(res::Reader* reader)
+CompilerSPIRV::CompilerSPIRV(Reader* reader)
 	: p_reader(reader)
 {
 	// Initialize glslang.

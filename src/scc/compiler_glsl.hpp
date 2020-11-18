@@ -2,7 +2,7 @@
 
 #include <SPIRV-Cross/spirv_glsl.hpp>
 
-#include "res/reader.hpp"
+#include "core/reader.hpp"
 
 #include "gfx/format.hpp"
 
@@ -78,7 +78,7 @@ private:
 	Type get_type(const spirv_cross::SPIRType& type);
 	void reflect_resource(const spirv_cross::SmallVector<spirv_cross::Resource>& ress, std::vector<Resource>& reflection, ResourceType restype);
 
-	res::Reader* p_reader;
+	Reader* p_reader;
 	std::vector<uint32_t> m_spirv;
 	spirv_cross::CompilerGLSL* p_glsl;
 };

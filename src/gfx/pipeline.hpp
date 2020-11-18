@@ -1,7 +1,7 @@
 #pragma once
 
 #include "vertex_input.hpp"
-#include "res/reader.hpp"
+#include "core/reader.hpp"
 #include "scc/compiler_glsl.hpp"
 
 namespace kr {
@@ -32,7 +32,7 @@ public:
 		VertexInput input;
 		CullMode cull_mode = CullMode::Back;
 		FrontFace front_face = FrontFace::CCW;
-		res::Reader* reader;
+		Reader* reader;
 	};
 
 	virtual ~Pipeline() {}
