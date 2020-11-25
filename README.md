@@ -13,7 +13,7 @@ It's a bit difficult to compile at the moment, because I haven't developed on
 other system than mine. You need SConstruct, glslang, SDL2, Vulkan headers,
 GLEW and lua.
 
-```
+```shell
 git clone --recurse-submodules https://gitlab.com/theogen/kras
 # Need to compile SPIRV-Cross manually at the moment
 cd kras/thirdparty/SPIRV-Cross
