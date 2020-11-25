@@ -30,6 +30,6 @@ scons
 
 ## Demo game
 
-![Screenshot](./sample/ship/screenshot.jpg)
+![Screenshot](sample/ship/screenshot.jpg)
 
 It's very basic space game where you have to dodge the rockets.
