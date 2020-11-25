@@ -1,5 +1,9 @@
 #include <iostream>
 
+#include <cstdio>
+#include <cstdlib>
+#include <ctime>
+
 #define GLM_FORCE_RADIANS
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -23,28 +27,35 @@ public:
 		init_context();
 
 		kr::node::Mesh::Info mesh;
-		mesh.model = p_loader->model("ship.obj");
-		mesh.pipeline = p_loader->pipeline("ship.pipeline");
-		p_ship = new kr::node::Mesh("ship", p_renderer, mesh);
-		p_ship->set_position(glm::vec3(0, -1, 0));
-		p_ship->rotate(glm::vec3(0, 180, 0));
+		mesh.model = p_loader->model("models/craft_speederA.obj");
+		mesh.pipeline = p_loader->pipeline("default.pipeline");
+		p_ship = new kr::node::Mesh("player", p_renderer, mesh);
+		p_ship->set_position(glm::vec3(0, 0, 15));
+		p_ship->set_rotation(glm::vec3(0, 180, 0));
 
-		mesh.model = p_loader->model("cube.obj");
-		mesh.pipeline = p_loader->pipeline("cube.pipeline");
-		p_cube = new kr::node::Mesh("cube", p_renderer, mesh);
-		p_cube->set_position(glm::vec3(10, -1, 0));
-		p_cube->rotate(glm::vec3(0, 0, 0));
-		p_cube->uniform("texsampler", p_loader->image("box.png"));
+		mesh.model = p_loader->model("models/rocket_topA.obj");
+		mesh.pipeline = p_loader->pipeline("default.pipeline");
+		p_obstacle = new kr::node::Mesh("meteor", p_renderer, mesh);
+		reset_obstacle();
 
 		p_camera = new kr::node::Camera("camera");
 		p_camera->set_aspect(1.6f);
-		p_camera->set_fov(90);
+		p_camera->set_fov(60);
 		p_camera->set_near(0.1f);
 		p_camera->set_far(100.0f);
-		p_camera->set_position(glm::vec3(0, 0, -10));
+		p_camera->set_position(glm::vec3(0, 10, -30));
+		p_camera->rotate(glm::vec3(20, 0, 0));
 		p_camera->recalculate_projection_matrix();
 
 		p_renderer->set_camera(p_camera);
+	}
+
+	void reset_obstacle()
+	{
+		srand((unsigned) time(0));
+		p_obstacle->set_position(glm::vec3(1 + (rand() % 20) - 10, 0, -10));
+		p_obstacle->set_scale(glm::vec3(5, 5, 5));
+		p_obstacle->set_rotation(glm::vec3(90, 0, 0));
 	}
 
 	void run()
@@ -54,10 +65,24 @@ public:
 			p_event->poll();
 			time.update();
 
-			p_cube->rotate(glm::vec3(0, 10, 0), time.delta());
+			if (p_event->state(kr::event::Scancode::Left)) {
+				p_ship->translate(glm::vec3(-1, 0, 0), time.delta());
+				p_ship->set_rotation(glm::vec3(0, 180, -10));
+			}
+			else if (p_event->state(kr::event::Scancode::Right)) {
+				p_ship->translate(glm::vec3(1, 0, 0), time.delta());
+				p_ship->set_rotation(glm::vec3(0, 180, 10));
+			}
+			else {
+				p_ship->set_rotation(glm::vec3(0, 180, 0));
+			}
+
+			p_obstacle->translate(glm::vec3(0, 0, 1), time.delta());
+			if (p_obstacle->position().z > 25)
+				reset_obstacle();
 
 			p_ship->update();
-			p_cube->update();
+			p_obstacle->update();
 
 			p_device->render();
 		}
@@ -102,7 +127,7 @@ private:
 
 	kr::renderer::MeshRenderer* p_renderer;
 	kr::node::Mesh* p_ship;
-	kr::node::Mesh* p_cube;
+	kr::node::Mesh* p_obstacle;
 	kr::node::Camera* p_camera;
 };
 
