@@ -9,6 +9,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include <core/cli.hpp>
 #include <core/time.hpp>
 #include <gfx/gfx.hpp>
 #include <res/res.hpp>
@@ -18,9 +19,13 @@
 #include <node/camera.hpp>
 #include <renderer/mesh.hpp>
 
+struct Options {
+	kr::gfx::Driver driver;
+};
+
 class App {
 public:
-	App() {}
+	App(const Options& options) : m_options(options) {}
 
 	void init()
 	{
@@ -93,7 +98,7 @@ private:
 	{
 		kr::gfx::Device::Info device;
 		{
-			device.driver = kr::gfx::Driver::OpenGL;
+			device.driver = m_options.driver;
 			device.window.title = "Ship";
 			device.window.w = 1280;
 			device.window.h = 768;
@@ -120,6 +125,8 @@ private:
 	}
 
 private:
+	Options m_options;
+
 	kr::gfx::Device* p_device;
 	kr::event::EventCollector* p_event;
 	kr::res::ProjectFileReader* p_reader;
@@ -133,7 +140,12 @@ private:
 
 int main(int argc, const char** argv)
 {
-	App app;
+	kr::CLI cli(argc, argv, { "driver" });
+	Options options;
+	options.driver = kr::gfx::Driver::OpenGL;
+	if (cli.option("driver") == "vk")
+		options.driver = kr::gfx::Driver::Vulkan;
+	App app(options);
 
 	try {
 		app.init();
