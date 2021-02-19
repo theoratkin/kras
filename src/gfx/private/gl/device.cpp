@@ -122,7 +122,7 @@ void Device::create_window(const WindowInfo& info)
 		info.title,
 		info.x, info.y,
 		info.w, info.h,
-		flags | SDL_WINDOW_OPENGL
+		flags
 	);
 	if (!p_window) {
 		throw std::runtime_error(
