@@ -5,6 +5,8 @@
 #include "buffer.hpp"
 #include "input.hpp"
 
+class SDL_Window;
+
 namespace kr {
 namespace gfx {
 
@@ -51,6 +53,10 @@ public:
 
 	virtual bool vsync() const = 0;
 	virtual void set_vsync(bool state) = 0;
+
+protected:
+	void init_sdl();
+	SDL_Window* create_window(const WindowInfo& info, int flags);
 };
 
 }}

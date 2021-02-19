@@ -26,7 +26,6 @@ public:
 
 private:
 	void set_attributes();
-	void create_window(const WindowInfo& info);
 	void create_context();
 
 private:

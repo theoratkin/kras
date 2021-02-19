@@ -13,7 +13,9 @@ namespace gl {
 Device::Device(const Info& info)
 	: m_msaa(info.msaa)
 {
-	create_window(info.window);
+	init_sdl();
+	set_attributes();
+	p_window = create_window(info.window, SDL_WINDOW_OPENGL);
 	create_context();
 	glEnable(GL_DEPTH_TEST);
 	if (m_msaa > 0)
@@ -90,44 +92,6 @@ void Device::set_attributes()
 	if (m_msaa > 0) {
 		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
 		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, m_msaa);
-	}
-}
-
-void Device::create_window(const WindowInfo& info)
-{
-	// Initialize video.
-	int res = SDL_Init(SDL_INIT_VIDEO);
-	if (res != 0) {
-		throw std::runtime_error(
-			std::string("Failed to initialize SDL: ") + SDL_GetError()
-		);
-	}
-
-	set_attributes();
-
-	// Flags.
-	int flags = SDL_WINDOW_OPENGL;
-	if (info.fullscreen)         flags |= SDL_WINDOW_FULLSCREEN;
-	if (info.fullscreen_desktop) flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
-	if (info.hidden)             flags |= SDL_WINDOW_HIDDEN;
-	if (info.borderless)         flags |= SDL_WINDOW_BORDERLESS;
-	if (info.resizable)          flags |= SDL_WINDOW_RESIZABLE;
-	if (info.minimized)          flags |= SDL_WINDOW_MINIMIZED;
-	if (info.maximized)          flags |= SDL_WINDOW_MAXIMIZED;
-	if (info.input_grab)         flags |= SDL_WINDOW_INPUT_GRABBED;
-	if (info.highdpi)            flags |= SDL_WINDOW_ALLOW_HIGHDPI;
-
-	// Create window.
-	p_window = SDL_CreateWindow(
-		info.title,
-		info.x, info.y,
-		info.w, info.h,
-		flags
-	);
-	if (!p_window) {
-		throw std::runtime_error(
-			std::string("Couldn't create window: ") + SDL_GetError()
-		);
 	}
 }
 
